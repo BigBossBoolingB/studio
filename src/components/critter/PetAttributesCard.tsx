@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -18,9 +19,9 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Charter Attributes</CardTitle>
+        <CardTitle>Core Stats</CardTitle>
         <CardDescription>
-          The core, immutable traits of your pet.
+          These are the pet's foundational stats that it was born with. They do not change over time.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-4">
