@@ -1,5 +1,5 @@
 import { config } from 'dotenv';
 config();
 
-import '@/ai/flows/pet-customization.ts';
-import '@/ai/flows/suggest-traits.ts';
+// Import your Genkit flows here
+// e.g. import '@/ai/flows/my-flow.ts';

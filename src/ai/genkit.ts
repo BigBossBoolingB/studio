@@ -3,5 +3,7 @@ import {googleAI} from '@genkit-ai/googleai';
 
 export const ai = genkit({
   plugins: [googleAI()],
-  model: 'googleai/gemini-2.0-flash',
+  // By default, Genkit uses gemini-2.0-flash.
+  // You can specify a different model here.
+  // model: 'googleai/gemini-1.5-flash-latest',
 });
