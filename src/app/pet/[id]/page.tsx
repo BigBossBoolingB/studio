@@ -16,9 +16,11 @@ import { PetAttributesCard } from '@/components/critter/PetAttributesCard';
 import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
-import { Bone, Gamepad2, Medal } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -75,7 +77,7 @@ const MOCK_PET_DATA = {
   },
   timestamps: {
     lastFed: new Date().getTime(),
-    lastPlayed: new Date().getTime(),
+    lastPlayed: new Date().getTime() - 1000 * 60 * 60 * 24 * 29, // ~29 days ago to test runaway
   },
   personalityTraits: ['Loyal', 'Curious'],
   interactionHistory: [
@@ -104,10 +106,41 @@ export default function PetProfilePage() {
     null
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [isRunaway, setIsRunaway] = useState(false);
   const notificationCooldown = useRef(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
+        // Check for runaway status first
+        const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+        if (new Date().getTime() - pet.timestamps.lastPlayed > thirtyDaysInMs) {
+            if (!isRunaway) {
+                setIsRunaway(true);
+                setQuests(prevQuests => {
+                    const runawayQuestExists = prevQuests.some(q => q.id === 'quest_runaway');
+                    if (runawayQuestExists) return prevQuests;
+                    return [
+                        ...prevQuests,
+                        {
+                            id: 'quest_runaway',
+                            title: 'Find Your Pet!',
+                            description: `${pet.name} has run away due to neglect! Find them before it's too late.`,
+                            reward: { xp: 500 },
+                            status: 'active',
+                            icon: Search,
+                        }
+                    ]
+                });
+                toast({
+                    variant: 'destructive',
+                    title: `Oh no! ${pet.name} has run away!`,
+                    description: 'Your pet felt neglected and has left. Complete the new quest to find them!',
+                });
+            }
+            return; // Stop further processing if pet has run away
+        }
+
+
       setPet((prevPet) => {
         const now = new Date().getTime();
         const timeSinceFed = now - prevPet.timestamps.lastFed;
@@ -177,7 +210,7 @@ export default function PetProfilePage() {
     }, 5000); // Update every 5 seconds
 
     return () => clearInterval(interval);
-  }, [toast]);
+  }, [toast, pet.timestamps.lastPlayed, isRunaway, pet.name]);
 
   const handleUseItem = (itemId: string) => {
     const item = inventory.find((i) => i.id === itemId);
@@ -221,6 +254,27 @@ export default function PetProfilePage() {
   const handleCompleteQuest = (questId: string) => {
     const quest = quests.find((q) => q.id === questId);
     if (!quest || quest.status !== 'active') return;
+
+    if (quest.id === 'quest_runaway') {
+        setIsRunaway(false);
+        setPet(prevPet => ({
+            ...prevPet,
+            timestamps: {
+                ...prevPet.timestamps,
+                lastPlayed: new Date().getTime(),
+            },
+            status: {
+                mood: 50,
+                hunger: 50,
+                energy: 50,
+            },
+            interactionHistory: [`Found ${pet.name} and brought them home!`, ...prevPet.interactionHistory]
+        }));
+        toast({
+            title: `Welcome Home, ${pet.name}!`,
+            description: 'You found your pet! They seem happy to be back. Take good care of them!',
+        });
+    }
 
     let newXp = pet.xp + quest.reward.xp;
     let newLevel = pet.level;
@@ -280,6 +334,29 @@ export default function PetProfilePage() {
     }
   };
 
+  if (isRunaway) {
+    return (
+        <main className="container mx-auto p-4 md:p-8 lg:p-12">
+            <Card className="w-full max-w-2xl mx-auto text-center">
+                <CardHeader>
+                    <CardTitle className="text-3xl text-destructive">
+                        {pet.name} Has Run Away!
+                    </CardTitle>
+                    <CardDescription>
+                        After 30 days of neglect, your pet has left to find a new home.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p className="text-muted-foreground mb-6">
+                        There is still a chance to find them. Complete the quest below to bring {pet.name} home.
+                    </p>
+                    <PetQuestsCard quests={quests.filter(q => q.id === 'quest_runaway')} onCompleteQuest={handleCompleteQuest} />
+                </CardContent>
+            </Card>
+        </main>
+    )
+  }
+
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -304,3 +381,4 @@ export default function PetProfilePage() {
     </main>
   );
 }
+ 
