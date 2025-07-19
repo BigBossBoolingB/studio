@@ -20,7 +20,6 @@ import { Bone, Gamepad2, Medal, Search } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { PetElementalAffinityCard } from '@/components/critter/PetElementalAffinityCard';
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -358,7 +357,7 @@ export default function PetProfilePage() {
         <main className="container mx-auto p-4 md:p-8 lg:p-12">
             <Card className="w-full max-w-2xl mx-auto text-center">
                 <CardHeader>
-                    <CardTitle className="text-3xl text-destructive">
+                    <CardTitle className="text-destructive">
                         {pet.name} Has Run Away!
                     </CardTitle>
                     <CardDescription>

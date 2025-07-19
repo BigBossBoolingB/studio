@@ -20,7 +20,7 @@ export function PetInfoCard({ pet }: PetInfoCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-3xl">{pet.name}</CardTitle>
+        <CardTitle>{pet.name}</CardTitle>
         <CardDescription>
           Level {pet.level} {pet.species}
         </CardDescription>
