@@ -25,22 +25,22 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-4">
         <div className="flex items-center gap-2">
-          <Dumbbell className="text-red-400" />
+          <Dumbbell className="text-accent" />
           <span className="font-semibold">Strength:</span>
           <span>{attributes.strength}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Zap className="text-yellow-400" />
+          <Zap className="text-accent" />
           <span className="font-semibold">Agility:</span>
           <span>{attributes.agility}</span>
         </div>
         <div className="flex items-center gap-2">
-          <BrainCircuit className="text-blue-400" />
+          <BrainCircuit className="text-accent" />
           <span className="font-semibold">Intelligence:</span>
           <span>{attributes.intelligence}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Shield className="text-green-400" />
+          <Shield className="text-accent" />
           <span className="font-semibold">Vitality:</span>
           <span>{attributes.vitality}</span>
         </div>
