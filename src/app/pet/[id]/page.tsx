@@ -9,6 +9,7 @@ import { createNotification } from '@/ai/flows/create-notification-flow';
 import { chatWithPet } from '@/ai/flows/chat-with-pet-flow';
 import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
 import { trainInGym, TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
+import { battle, BattleOutput } from '@/ai/flows/battle-flow';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
@@ -30,6 +31,8 @@ import Link from 'next/link';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { PetTrainingGymCard } from '@/components/critter/PetTrainingGymCard';
+import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
+
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -108,6 +111,39 @@ export type InventoryItemType = typeof MOCK_INVENTORY[0];
 export type QuestType = typeof MOCK_QUESTS[0];
 export type BadgeType = typeof MOCK_PET_DATA.badges[0];
 
+const MOCK_OPPONENTS = [
+    {
+        id: 'opp_1',
+        name: 'Rogue Drone',
+        species: 'Security Bot',
+        level: 3,
+        attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 10 },
+        reward: { xp: 25 },
+        image: 'https://placehold.co/100x100.png',
+        dataAiHint: 'security robot',
+    },
+    {
+        id: 'opp_2',
+        name: 'Byte',
+        species: 'PixelCat',
+        level: 5,
+        attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12 },
+        reward: { xp: 50 },
+        image: 'https://placehold.co/100x100.png',
+        dataAiHint: 'pixel cat',
+    },
+    {
+        id: 'opp_3',
+        name: 'Goliath',
+        species: 'Rock Golem',
+        level: 8,
+        attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20 },
+        reward: { xp: 100 },
+        image: 'https://placehold.co/100x100.png',
+        dataAiHint: 'rock golem',
+    },
+];
+export type OpponentType = typeof MOCK_OPPONENTS[0];
 
 export default function PetProfilePage() {
   const params = useParams();
@@ -174,6 +210,11 @@ export default function PetProfilePage() {
   // Training state
   const [isTraining, setIsTraining] = useState(false);
   const [trainingResult, setTrainingResult] = useState<TrainInGymOutput | null>(null);
+
+  // Battle state
+  const [isBattling, setIsBattling] = useState(false);
+  const [battleResult, setBattleResult] = useState<BattleOutput | null>(null);
+  const [selectedOpponent, setSelectedOpponent] = useState<OpponentType | null>(null);
 
   useEffect(() => {
     setPet(getInitialPetData());
@@ -538,6 +579,72 @@ export default function PetProfilePage() {
     });
   }
 
+  const handleStartBattle = async () => {
+    if (!pet || !selectedOpponent) return;
+    setIsBattling(true);
+    setBattleResult(null);
+    try {
+        const result = await battle({
+            player: {
+                name: pet.name,
+                species: pet.species,
+                level: pet.level,
+                attributes: pet.attributes,
+            },
+            opponent: {
+                name: selectedOpponent.name,
+                species: selectedOpponent.species,
+                level: selectedOpponent.level,
+                attributes: selectedOpponent.attributes,
+            }
+        });
+        setBattleResult(result);
+    } catch(error) {
+        console.error('Error in battle:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Battle Error',
+            description: 'Could not complete the battle. Please try again.',
+        });
+        setIsBattling(false);
+    }
+  }
+
+  const handleFinishBattle = () => {
+    if (!pet || !battleResult || !selectedOpponent) return;
+
+    if (battleResult.winner === 'player') {
+        let newXp = pet.xp + selectedOpponent.reward.xp;
+        let newLevel = pet.level;
+        let newHistory = [...pet.interactionHistory];
+
+        newHistory.unshift(`Defeated ${selectedOpponent.name} in battle and earned ${selectedOpponent.reward.xp} XP!`);
+
+        while (newXp >= 100) {
+            newLevel += 1;
+            newXp -= 100;
+            newHistory.unshift(`Leveled up to level ${newLevel}!`);
+        }
+        
+        setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory });
+        toast({
+            title: "Victory!",
+            description: `You defeated ${selectedOpponent.name} and earned ${selectedOpponent.reward.xp} XP.`
+        });
+    } else {
+         setPet(prev => ({...prev!, interactionHistory: [`Was defeated by ${selectedOpponent.name} in battle.`, ...prev!.interactionHistory]}));
+         toast({
+            variant: 'destructive',
+            title: "Defeat",
+            description: `You were defeated by ${selectedOpponent.name}. Better luck next time!`
+        });
+    }
+
+    setBattleResult(null);
+    setSelectedOpponent(null);
+    setIsBattling(false);
+  }
+
 
   if (!pet) {
     // Loading state or placeholder
@@ -599,6 +706,15 @@ export default function PetProfilePage() {
             trainingResult={trainingResult}
             onStartTraining={handleStartTraining}
             onFinishTraining={handleFinishTraining}
+            />
+          <PetBattleArenaCard 
+            opponents={MOCK_OPPONENTS}
+            selectedOpponent={selectedOpponent}
+            onSelectOpponent={setSelectedOpponent}
+            isBattling={isBattling}
+            battleResult={battleResult}
+            onStartBattle={handleStartBattle}
+            onFinishBattle={handleFinishBattle}
             />
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
