@@ -7,6 +7,7 @@ import {
 } from '@/ai/flows/suggest-traits-flow';
 import { createNotification } from '@/ai/flows/create-notification-flow';
 import { chatWithPet } from '@/ai/flows/chat-with-pet-flow';
+import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
@@ -397,15 +398,35 @@ export default function PetProfilePage() {
 
   const handleAcceptTrait = (trait: string) => {
     if (!pet) return;
+    const suggestion = suggestions?.suggestedTraits.find(s => s.trait === trait);
+    if (!suggestion) return;
+
     if (!pet.personalityTraits.includes(trait)) {
+      const newHistory = [
+          `Learned the '${trait}' trait.`,
+          ...pet.interactionHistory,
+        ];
+
       setPet({
         ...pet,
         personalityTraits: [...pet.personalityTraits, trait],
-        interactionHistory: [
-          `Learned the '${trait}' trait.`,
-          ...pet.interactionHistory,
-        ],
+        interactionHistory: newHistory,
       });
+
+      // Create a memory card for this event
+      const memoryEvent = `The pet ${pet.name} learned the trait '${trait}'. The reason given was: '${suggestion.reasoning}'. This happened after the following recent events: ${pet.interactionHistory.slice(0,3).join(', ')}.`;
+
+      createMemoryCard({ eventDescription: memoryEvent }).then(card => {
+        console.log("New Memory Card Created:", card);
+        // In a real app, you would save this card to a database associated with the user/pet
+        toast({
+            title: "New Memory Created!",
+            description: `You can now be quizzed on how ${pet.name} learned the '${trait}' trait.`
+        });
+      }).catch(err => {
+        console.error("Failed to create memory card:", err);
+      });
+
       setSuggestions(null);
     }
   };
@@ -431,10 +452,17 @@ export default function PetProfilePage() {
       const petMessage: Message = { role: 'model', content: result.response };
       setMessages(prev => [...prev, petMessage]);
 
-      setPet(prevPet => ({
-        ...prevPet!,
-        interactionHistory: [`Chat with owner: User said "${messageContent}", Pet replied "${result.response}"`, ...prevPet!.interactionHistory],
-      }));
+      setPet(prevPet => {
+        if (!prevPet) return null;
+        const newHistory = [
+            `Chat with owner: User said "${messageContent}", Pet replied "${result.response}"`,
+            ...prevPet.interactionHistory
+        ];
+        return {
+            ...prevPet,
+            interactionHistory: newHistory,
+        }
+      });
 
     } catch (error) {
       console.error('Error chatting with pet:', error);
