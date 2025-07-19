@@ -212,8 +212,19 @@ export default function PetProfilePage() {
     return () => clearInterval(interval);
   }, [toast, pet.timestamps.lastPlayed, isRunaway, pet.name]);
 
-  const handleUseItem = (itemId: string) => {
-    const item = inventory.find((i) => i.id === itemId);
+  const handleInteraction = (interactionType: 'food' | 'toy') => {
+    const items = inventory.filter(i => i.type === interactionType);
+    if (items.length === 0) {
+        toast({
+            variant: 'destructive',
+            title: `No ${interactionType}s!`,
+            description: `You don't have any ${interactionType}s in your inventory.`,
+        });
+        return;
+    }
+
+    // Find the best item of the type (highest value)
+    const item = items.sort((a, b) => b.value - a.value)[0];
     if (!item) return;
 
     let newStatus = { ...pet.status };
@@ -248,7 +259,13 @@ export default function PetProfilePage() {
       timestamps: newTimestamps,
     });
 
-    setInventory(inventory.filter((i) => i.id !== itemId));
+    // Remove one instance of the used item
+    const itemIndex = inventory.findIndex(i => i.id === item.id);
+    if (itemIndex > -1) {
+        const newInventory = [...inventory];
+        newInventory.splice(itemIndex, 1);
+        setInventory(newInventory);
+    }
   };
   
   const handleCompleteQuest = (questId: string) => {
@@ -362,8 +379,8 @@ export default function PetProfilePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
           <PetInfoCard pet={pet} />
-          <PetStatusCard status={pet.status} />
-          <PetInventoryCard inventory={inventory} onUseItem={handleUseItem} />
+          <PetStatusCard status={pet.status} onInteract={handleInteraction} inventory={inventory}/>
+          <PetInventoryCard inventory={inventory} />
         </div>
         <div className="lg:col-span-2 space-y-6">
           <PetAttributesCard attributes={pet.attributes} />

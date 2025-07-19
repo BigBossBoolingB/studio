@@ -4,28 +4,37 @@
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 import { Heart, ToyBrick, Utensils } from 'lucide-react';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
 
 interface PetStatusCardProps {
   status: PetType['status'];
+  inventory: InventoryItemType[];
+  onInteract: (interactionType: 'food' | 'toy') => void;
 }
 
-export function PetStatusCard({ status }: PetStatusCardProps) {
+export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardProps) {
   const getProgressColor = (value: number) => {
     if (value > 60) return "bg-green-500";
     if (value > 30) return "bg-yellow-500";
     return "bg-red-500";
   }
 
+  const hasFood = inventory.some(item => item.type === 'food');
+  const hasToy = inventory.some(item => item.type === 'toy');
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>Status</CardTitle>
+        <CardDescription>The current well-being of your pet. Interact with your pet to improve its status.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
@@ -50,8 +59,16 @@ export function PetStatusCard({ status }: PetStatusCardProps) {
           <Progress value={status.energy} className="w-1/2" indicatorClassName={getProgressColor(status.energy)}/>
         </div>
       </CardContent>
+      <CardFooter className="flex justify-center gap-4">
+          <Button onClick={() => onInteract('food')} disabled={!hasFood}>
+            <Utensils className="mr-2 h-4 w-4"/>
+            Feed
+          </Button>
+          <Button onClick={() => onInteract('toy')} disabled={!hasToy}>
+            <ToyBrick className="mr-2 h-4 w-4"/>
+            Play
+          </Button>
+      </CardFooter>
     </Card>
   );
 }
-
-    

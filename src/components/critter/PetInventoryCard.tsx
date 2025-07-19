@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -7,15 +8,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { InventoryItemType } from '@/app/pet/[id]/page';
 
 interface PetInventoryCardProps {
   inventory: InventoryItemType[];
-  onUseItem: (itemId: string) => void;
 }
 
-export function PetInventoryCard({ inventory, onUseItem }: PetInventoryCardProps) {
+export function PetInventoryCard({ inventory }: PetInventoryCardProps) {
   return (
     <Card>
       <CardHeader>
@@ -33,9 +32,6 @@ export function PetInventoryCard({ inventory, onUseItem }: PetInventoryCardProps
                 <item.icon className="h-5 w-5 text-muted-foreground" />
                 <span>{item.name}</span>
               </div>
-              <Button size="sm" onClick={() => onUseItem(item.id)}>
-                Use
-              </Button>
             </div>
           ))
         ) : (
