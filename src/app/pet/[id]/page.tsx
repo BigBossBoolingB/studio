@@ -6,6 +6,7 @@ import {
   SuggestTraitsOutput,
 } from '@/ai/flows/suggest-traits-flow';
 import { createNotification } from '@/ai/flows/create-notification-flow';
+import { chatWithPet } from '@/ai/flows/chat-with-pet-flow';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
@@ -16,6 +17,7 @@ import { PetAttributesCard } from '@/components/critter/PetAttributesCard';
 import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
+import { PetChatCard, Message } from '@/components/critter/PetChatCard';
 import { Bone, Gamepad2, Medal, Search, Home } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
@@ -156,6 +158,8 @@ export default function PetProfilePage() {
   );
   const [isLoading, setIsLoading] = useState(false);
   const [isRunaway, setIsRunaway] = useState(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isPetTyping, setIsPetTyping] = useState(false);
   const notificationCooldown = useRef(false);
 
   useEffect(() => {
@@ -406,6 +410,47 @@ export default function PetProfilePage() {
     }
   };
   
+  const handleSendMessage = async (messageContent: string) => {
+    if (!pet) return;
+
+    const userMessage: Message = { role: 'user', content: messageContent };
+    const currentMessages = [...messages, userMessage];
+    setMessages(currentMessages);
+    setIsPetTyping(true);
+
+    try {
+      const result = await chatWithPet({
+        name: pet.name,
+        species: pet.species,
+        level: pet.level,
+        personalityTraits: pet.personalityTraits,
+        userMessage: messageContent,
+        chatHistory: currentMessages.slice(-6).map(m => ({role: m.role as 'user' | 'model', content: m.content})), // send last 3 turns
+      });
+
+      const petMessage: Message = { role: 'model', content: result.response };
+      setMessages(prev => [...prev, petMessage]);
+
+      setPet(prevPet => ({
+        ...prevPet!,
+        interactionHistory: [`Chatted with ${pet.name}: "${messageContent}"`, ...prevPet!.interactionHistory],
+      }));
+
+    } catch (error) {
+      console.error('Error chatting with pet:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Chat Error',
+        description: 'Could not get a response from your pet.',
+      });
+       const petMessage: Message = { role: 'model', content: "..." };
+       setMessages(prev => [...prev, petMessage]);
+    } finally {
+      setIsPetTyping(false);
+    }
+  };
+
+
   if (!pet) {
     // Loading state or placeholder
     return (
@@ -455,6 +500,12 @@ export default function PetProfilePage() {
           <PetInventoryCard inventory={inventory} />
         </div>
         <div className="lg:col-span-2 space-y-6">
+          <PetChatCard
+            petName={pet.name}
+            messages={messages}
+            isTyping={isPetTyping}
+            onSendMessage={handleSendMessage}
+            />
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
           <PetPersonalityCard traits={pet.personalityTraits} />
