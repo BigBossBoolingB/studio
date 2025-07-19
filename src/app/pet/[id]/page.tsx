@@ -21,6 +21,7 @@ import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { PetElementalAffinityCard } from '@/components/critter/PetElementalAffinityCard';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -70,6 +71,7 @@ const MOCK_PET_DATA = {
     intelligence: 18,
     vitality: 14,
   },
+  elementalAffinity: 'Tech',
   status: {
     mood: 80, // out of 100
     hunger: 60,
@@ -384,6 +386,7 @@ export default function PetProfilePage() {
         </div>
         <div className="lg:col-span-2 space-y-6">
           <PetAttributesCard attributes={pet.attributes} />
+          <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
           <PetPersonalityCard traits={pet.personalityTraits} />
           <PetQuestsCard quests={quests} onCompleteQuest={handleCompleteQuest}/>
           <PetEvolutionCard
