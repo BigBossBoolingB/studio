@@ -433,7 +433,7 @@ export default function PetProfilePage() {
 
       setPet(prevPet => ({
         ...prevPet!,
-        interactionHistory: [`Chatted with ${pet.name}: "${messageContent}"`, ...prevPet!.interactionHistory],
+        interactionHistory: [`Chat with owner: User said "${messageContent}", Pet replied "${result.response}"`, ...prevPet!.interactionHistory],
       }));
 
     } catch (error) {
