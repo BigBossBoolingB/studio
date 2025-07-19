@@ -8,4 +8,4 @@ import '@/ai/flows/generate-pet-image-flow';
 import '@/ai/flows/generate-logo-flow';
 import '@/ai/flows/chat-with-pet-flow';
 import '@/ai/flows/create-memory-card-flow';
-import '@/ai/flows/battle-flow';
+import '@/ai/flows/train-in-gym-flow';
