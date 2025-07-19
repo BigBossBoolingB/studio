@@ -1,10 +1,11 @@
+
 'use client';
 
 import {
   suggestTraits,
   SuggestTraitsOutput,
 } from '@/ai/flows/suggest-traits-flow';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 
 import { PetInfoCard } from '@/components/critter/PetInfoCard';
@@ -70,6 +71,10 @@ const MOCK_PET_DATA = {
     hunger: 60,
     energy: 75,
   },
+  timestamps: {
+    lastFed: new Date().getTime(),
+    lastPlayed: new Date().getTime(),
+  },
   personalityTraits: ['Loyal', 'Curious'],
   interactionHistory: [
     'Played with Laser Pointer',
@@ -97,6 +102,46 @@ export default function PetProfilePage() {
   );
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPet((prevPet) => {
+        const now = new Date().getTime();
+        const timeSinceFed = now - prevPet.timestamps.lastFed;
+        const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
+
+        // Decay hunger by 1 every 5 seconds
+        const hungerDecay = Math.floor(timeSinceFed / 5000);
+        // Decay energy by 1 every 10 seconds
+        const energyDecay = Math.floor(timeSincePlayed / 10000);
+        
+        // Mood decays based on low hunger or energy
+        let moodDecay = 0;
+        if (prevPet.status.hunger < 20) {
+            moodDecay += 1;
+        }
+        if (prevPet.status.energy < 20) {
+            moodDecay += 1;
+        }
+
+
+        const newStatus = {
+            hunger: Math.max(0, prevPet.status.hunger - hungerDecay),
+            energy: Math.max(0, prevPet.status.energy - energyDecay),
+            mood: Math.max(0, prevPet.status.mood - moodDecay),
+        };
+
+        const newTimestamps = {
+            lastFed: prevPet.timestamps.lastFed + hungerDecay * 5000,
+            lastPlayed: prevPet.timestamps.lastPlayed + energyDecay * 10000,
+        }
+
+        return { ...prevPet, status: newStatus, timestamps: newTimestamps };
+      });
+    }, 5000); // Update every 5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
+
   const handleUseItem = (itemId: string) => {
     const item = inventory.find((i) => i.id === itemId);
     if (!item) return;
@@ -105,6 +150,7 @@ export default function PetProfilePage() {
     let newHistory = [...pet.interactionHistory];
     let newXp = pet.xp + item.xp;
     let newLevel = pet.level;
+    let newTimestamps = { ...pet.timestamps };
     
     if (newXp >= 100) {
         newLevel += 1;
@@ -114,10 +160,12 @@ export default function PetProfilePage() {
 
     if (item.type === 'food') {
       newStatus.hunger = Math.min(100, pet.status.hunger + item.value);
+      newTimestamps.lastFed = new Date().getTime();
       newHistory.unshift(`Fed ${item.name}`);
     } else if (item.type === 'toy') {
-      newStatus.energy = Math.max(0, pet.status.energy - item.value / 2);
+      newStatus.energy = Math.min(100, pet.status.energy + item.value);
       newStatus.mood = Math.min(100, pet.status.mood + item.value);
+      newTimestamps.lastPlayed = new Date().getTime();
       newHistory.unshift(`Played with ${item.name}`);
     }
 
@@ -127,6 +175,7 @@ export default function PetProfilePage() {
       interactionHistory: newHistory,
       xp: newXp,
       level: newLevel,
+      timestamps: newTimestamps,
     });
 
     setInventory(inventory.filter((i) => i.id !== itemId));
@@ -165,7 +214,7 @@ export default function PetProfilePage() {
       const result = await suggestTraits({
         species: pet.species,
         currentTraits: pet.personalityTraits,
-        interactionHistory: pet.interactionHistory,
+        interactionHistory: pet.interactionHistory.slice(0, 10), // Send recent history
       });
       setSuggestions(result);
     } catch (error) {
@@ -181,8 +230,8 @@ export default function PetProfilePage() {
         ...pet,
         personalityTraits: [...pet.personalityTraits, trait],
         interactionHistory: [
-          ...pet.interactionHistory,
           `Learned the '${trait}' trait.`,
+          ...pet.interactionHistory,
         ],
       });
       setSuggestions(null);
@@ -213,3 +262,5 @@ export default function PetProfilePage() {
     </main>
   );
 }
+
+    

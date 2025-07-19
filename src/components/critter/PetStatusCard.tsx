@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -15,6 +16,12 @@ interface PetStatusCardProps {
 }
 
 export function PetStatusCard({ status }: PetStatusCardProps) {
+  const getProgressColor = (value: number) => {
+    if (value > 60) return "bg-green-500";
+    if (value > 30) return "bg-yellow-500";
+    return "bg-red-500";
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -26,23 +33,25 @@ export function PetStatusCard({ status }: PetStatusCardProps) {
             <Heart className="text-pink-400" />
             <span>Mood</span>
           </div>
-          <Progress value={status.mood} className="w-1/2" />
+          <Progress value={status.mood} className="w-1/2" indicatorClassName={getProgressColor(status.mood)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Utensils className="text-yellow-400" />
             <span>Hunger</span>
           </div>
-          <Progress value={status.hunger} className="w-1/2" />
+          <Progress value={status.hunger} className="w-1/2" indicatorClassName={getProgressColor(status.hunger)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <ToyBrick className="text-blue-400" />
             <span>Energy</span>
           </div>
-          <Progress value={status.energy} className="w-1/2" />
+          <Progress value={status.energy} className="w-1/2" indicatorClassName={getProgressColor(status.energy)}/>
         </div>
       </CardContent>
     </Card>
   );
 }
+
+    
