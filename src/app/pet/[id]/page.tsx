@@ -113,6 +113,7 @@ export default function PetProfilePage() {
     // For any other ID, we assume it's a newly created pet
     const name = searchParams.get('name') || 'New Critter';
     const species = searchParams.get('species') || 'AI Pet';
+    const element = searchParams.get('element') || 'Nature';
     
     let image = `https://placehold.co/400x400.png`;
     if (typeof window !== 'undefined') {
@@ -128,6 +129,7 @@ export default function PetProfilePage() {
       id: id,
       name,
       species,
+      elementalAffinity: element,
       level: 1,
       xp: 0,
       status: { mood: 100, hunger: 100, energy: 100 },

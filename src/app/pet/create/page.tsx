@@ -15,24 +15,43 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { generatePetImage } from '@/ai/flows/generate-pet-image-flow';
 import { Sparkles, Loader } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+
+const speciesOptions = [
+  'RoboDog',
+  'PixelCat',
+  'Flame Squirrel',
+  'Cloud Cat',
+  'Rock Frog',
+  'Flower Sprite',
+];
+const elementOptions = ['Tech', 'Fire', 'Water', 'Nature', 'Light', 'Shadow'];
 
 export default function CreatePetPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [name, setName] = useState('');
+  const [species, setSpecies] = useState('');
+  const [element, setElement] = useState('');
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !description) {
+    if (!name || !species || !element || !description) {
       toast({
         variant: 'destructive',
         title: 'Missing fields',
-        description: 'Please provide a name and a description for your pet.',
+        description: 'Please fill out all fields to create your pet.',
       });
       return;
     }
@@ -40,16 +59,17 @@ export default function CreatePetPage() {
     setIsLoading(true);
 
     try {
-      const result = await generatePetImage({ description });
+      // Combine the structured and unstructured data for a better prompt
+      const fullDescription = `${description}, a ${species} with a ${element} elemental affinity.`;
       
+      const result = await generatePetImage({ description: fullDescription });
+
       // We'll use sessionStorage to pass the image data URI to the next page.
-      // This avoids issues with very long URLs.
       const newPetId = Date.now().toString(); // Simple unique ID for demo
       sessionStorage.setItem(`petImage_${newPetId}`, result.imageDataUri);
 
-      // We pass name and a generic species via query params.
-      const species = 'AI Pet';
-      const query = new URLSearchParams({ name, species }).toString();
+      // We pass name and species via query params.
+      const query = new URLSearchParams({ name, species, element }).toString();
       router.push(`/pet/${newPetId}?${query}`);
 
     } catch (error) {
@@ -64,8 +84,8 @@ export default function CreatePetPage() {
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24">
-      <Card className="w-full max-w-md">
+    <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-24">
+      <Card className="w-full max-w-lg">
         <form onSubmit={handleSubmit}>
           <CardHeader>
             <CardTitle>Create a New Critter</CardTitle>
@@ -85,6 +105,38 @@ export default function CreatePetPage() {
                 disabled={isLoading}
               />
             </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="species">Species</Label>
+                <Select onValueChange={setSpecies} value={species} required disabled={isLoading}>
+                  <SelectTrigger id="species">
+                    <SelectValue placeholder="Select a species..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {speciesOptions.map((opt) => (
+                      <SelectItem key={opt} value={opt}>
+                        {opt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="element">Elemental Affinity</Label>
+                <Select onValueChange={setElement} value={element} required disabled={isLoading}>
+                  <SelectTrigger id="element">
+                    <SelectValue placeholder="Select an element..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {elementOptions.map((opt) => (
+                      <SelectItem key={opt} value={opt}>
+                        {opt}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
@@ -94,6 +146,7 @@ export default function CreatePetPage() {
                 onChange={(e) => setDescription(e.target.value)}
                 required
                 disabled={isLoading}
+                rows={3}
               />
             </div>
           </CardContent>
