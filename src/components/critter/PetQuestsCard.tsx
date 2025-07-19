@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { QuestType } from '@/app/pet/[id]/page';
-import { CheckCircle2, Circle, Trophy } from 'lucide-react';
+import { CheckCircle2, Trophy } from 'lucide-react';
 
 interface PetQuestsCardProps {
   quests: QuestType[];

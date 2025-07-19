@@ -82,7 +82,7 @@ const MOCK_PET_DATA = {
   },
   timestamps: {
     lastFed: new Date().getTime(),
-    lastPlayed: new Date().getTime() - 1000 * 60 * 60 * 24 * 29, // ~29 days ago to test runaway
+    lastPlayed: new Date().getTime(),
   },
   personalityTraits: ['Loyal', 'Curious'],
   interactionHistory: [
@@ -203,28 +203,27 @@ export default function PetProfilePage() {
         const timeSinceFed = now - prevPet.timestamps.lastFed;
         const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
 
-        // Hunger decays by 1 every 5 seconds
-        const hungerDecay = Math.floor(timeSinceFed / 5000);
+        // Hunger decays over time
+        const hungerDecayRate = 1 / (60 * 60 * 1000); // 1 point per hour
+        const hungerDecay = (timeSinceFed * hungerDecayRate);
         const newHunger = Math.max(0, prevPet.status.hunger - hungerDecay);
 
-        // Energy decays by 1 every 10 seconds
-        const energyDecay = Math.floor(timeSincePlayed / 10000);
+        // Energy decays over time
+        const energyDecayRate = 1 / (2 * 60 * 60 * 1000); // 1 point per 2 hours
+        const energyDecay = (timeSincePlayed * energyDecayRate);
         const newEnergy = Math.max(0, prevPet.status.energy - energyDecay);
         
-        // Mood decays from low hunger, low energy, or neglect (not being played with)
+        // Mood decays from low hunger, low energy, or neglect
         let moodDecay = 0;
         if (newHunger < 25) {
-            moodDecay += 1; // Mood penalty for being very hungry
+            moodDecay += 1;
         }
         if (newEnergy < 25) {
-            moodDecay += 1; // Mood penalty for being very tired
+            moodDecay += 1;
         }
-        // Neglect penalty: Mood decays by 1 every 15 seconds if not played with
-        const neglectDecay = Math.floor(timeSincePlayed / 15000);
-        if (neglectDecay > 0) {
-            moodDecay += neglectDecay;
-        }
-
+        const neglectDecayRate = 1 / (4 * 60 * 60 * 1000); // 1 point per 4 hours of no play
+        moodDecay += (timeSincePlayed * neglectDecayRate);
+        
         const newMood = Math.max(0, prevPet.status.mood - moodDecay);
 
         const newStatus = {
@@ -232,11 +231,6 @@ export default function PetProfilePage() {
             energy: newEnergy,
             mood: newMood,
         };
-
-        const newTimestamps = {
-            lastFed: prevPet.timestamps.lastFed + hungerDecay * 5000,
-            lastPlayed: prevPet.timestamps.lastPlayed + energyDecay * 10000,
-        }
         
         // Check for notification trigger
         if (!notificationCooldown.current && (newStatus.hunger < 30 || newStatus.energy < 40 || newStatus.mood < 50)) {
@@ -262,7 +256,7 @@ export default function PetProfilePage() {
             }, 60000);
         }
 
-        return { ...prevPet, status: newStatus, timestamps: newTimestamps };
+        return { ...prevPet, status: newStatus };
       });
     }, 5000); // Update every 5 seconds
 
@@ -426,7 +420,7 @@ export default function PetProfilePage() {
         <main className="container mx-auto p-4 md:p-8 lg:p-12">
             <Card className="w-full max-w-2xl mx-auto text-center">
                 <CardHeader>
-                    <CardTitle className="text-destructive">
+                    <CardTitle>
                         {pet.name} Has Run Away!
                     </CardTitle>
                     <CardDescription>
