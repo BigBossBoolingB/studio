@@ -23,10 +23,26 @@ import {
   Sparkles,
   Loader,
   ChevronRight,
+  PlusCircle,
+  Gamepad2,
+  Bone,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+
+// Mock data for items - in a real app, this would be part of the user's state
+const MOCK_INVENTORY = [
+  { id: 'food_1', name: 'Basic Kibble', type: 'food', value: 15, icon: Bone },
+  { id: 'toy_1', name: 'Rubber Ball', type: 'toy', value: 20, icon: Gamepad2 },
+  {
+    id: 'food_2',
+    name: 'Premium Battery Pack',
+    type: 'food',
+    value: 30,
+    icon: Bone,
+  },
+];
 
 // Mock data - in a real app, this would be fetched from a blockchain/database
 const MOCK_PET_DATA = {
@@ -63,10 +79,37 @@ export default function PetProfilePage() {
   const id = params.id as string;
 
   const [pet, setPet] = useState(MOCK_PET_DATA);
+  const [inventory, setInventory] = useState(MOCK_INVENTORY);
   const [suggestions, setSuggestions] = useState<SuggestTraitsOutput | null>(
     null
   );
   const [isLoading, setIsLoading] = useState(false);
+
+  const handleUseItem = (itemId: string) => {
+    const item = inventory.find((i) => i.id === itemId);
+    if (!item) return;
+
+    let newStatus = { ...pet.status };
+    let newHistory = [...pet.interactionHistory];
+
+    if (item.type === 'food') {
+      newStatus.hunger = Math.min(100, pet.status.hunger + item.value);
+      newHistory.unshift(`Fed ${item.name}`);
+    } else if (item.type === 'toy') {
+      newStatus.energy = Math.max(0, pet.status.energy - item.value / 2); // Playing uses energy
+      newStatus.mood = Math.min(100, pet.status.mood + item.value);
+      newHistory.unshift(`Played with ${item.name}`);
+    }
+
+    setPet({
+      ...pet,
+      status: newStatus,
+      interactionHistory: newHistory,
+    });
+
+    // Remove item from inventory
+    setInventory(inventory.filter((i) => i.id !== itemId));
+  };
 
   const handleGetSuggestions = async () => {
     setIsLoading(true);
@@ -91,6 +134,10 @@ export default function PetProfilePage() {
       setPet({
         ...pet,
         personalityTraits: [...pet.personalityTraits, trait],
+        interactionHistory: [
+          ...pet.interactionHistory,
+          `Learned the '${trait}' trait.`,
+        ],
       });
       setSuggestions(null); // Clear suggestions after accepting one
     }
@@ -151,6 +198,35 @@ export default function PetProfilePage() {
                 </div>
                 <Progress value={pet.status.energy} className="w-1/2" />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Inventory</CardTitle>
+              <CardDescription>Items you can use with your pet.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-2">
+              {inventory.length > 0 ? (
+                inventory.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex items-center justify-between p-2 border rounded-lg"
+                  >
+                    <div className="flex items-center gap-2">
+                      <item.icon className="h-5 w-5 text-muted-foreground" />
+                      <span>{item.name}</span>
+                    </div>
+                    <Button size="sm" onClick={() => handleUseItem(item.id)}>
+                      Use
+                    </Button>
+                  </div>
+                ))
+              ) : (
+                <p className="text-sm text-muted-foreground text-center p-4">
+                  No items in inventory.
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -242,7 +318,7 @@ export default function PetProfilePage() {
               <CardTitle>Interaction History</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="space-y-2 list-disc list-inside text-muted-foreground">
+              <ul className="space-y-2 list-disc list-inside text-muted-foreground max-h-60 overflow-y-auto">
                 {pet.interactionHistory.map((item, index) => (
                   <li key={index}>{item}</li>
                 ))}
