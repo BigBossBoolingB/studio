@@ -5,3 +5,4 @@ config();
 import '@/ai/flows/suggest-traits-flow';
 import '@/ai/flows/create-notification-flow';
 import '@/ai/flows/generate-pet-image-flow';
+import '@/ai/flows/generate-logo-flow';
