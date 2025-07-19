@@ -26,6 +26,10 @@ import {
   PlusCircle,
   Gamepad2,
   Bone,
+  Zap,
+  Dumbbell,
+  BrainCircuit,
+  Shield,
 } from 'lucide-react';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
@@ -246,6 +250,37 @@ export default function PetProfilePage() {
 
         {/* Right Column: Details, Traits, History */}
         <div className="lg:col-span-2 space-y-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Charter Attributes</CardTitle>
+              <CardDescription>
+                The core, immutable traits of your pet.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-2">
+                    <Dumbbell className="text-red-400"/>
+                    <span className="font-semibold">Strength:</span>
+                    <span>{pet.attributes.strength}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Zap className="text-yellow-400"/>
+                    <span className="font-semibold">Agility:</span>
+                    <span>{pet.attributes.agility}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <BrainCircuit className="text-blue-400"/>
+                    <span className="font-semibold">Intelligence:</span>
+                    <span>{pet.attributes.intelligence}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Shield className="text-green-400"/>
+                    <span className="font-semibold">Vitality:</span>
+                    <span>{pet.attributes.vitality}</span>
+                </div>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>Personality Traits</CardTitle>
