@@ -113,25 +113,34 @@ export default function PetProfilePage() {
         const timeSinceFed = now - prevPet.timestamps.lastFed;
         const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
 
-        // Decay hunger by 1 every 5 seconds
+        // Hunger decays by 1 every 5 seconds
         const hungerDecay = Math.floor(timeSinceFed / 5000);
-        // Decay energy by 1 every 10 seconds
+        const newHunger = Math.max(0, prevPet.status.hunger - hungerDecay);
+
+        // Energy decays by 1 every 10 seconds
         const energyDecay = Math.floor(timeSincePlayed / 10000);
+        const newEnergy = Math.max(0, prevPet.status.energy - energyDecay);
         
-        // Mood decays based on low hunger or energy
+        // Mood decays from low hunger, low energy, or neglect (not being played with)
         let moodDecay = 0;
-        if (prevPet.status.hunger < 20) {
-            moodDecay += 1;
+        if (newHunger < 25) {
+            moodDecay += 1; // Mood penalty for being very hungry
         }
-        if (prevPet.status.energy < 20) {
-            moodDecay += 1;
+        if (newEnergy < 25) {
+            moodDecay += 1; // Mood penalty for being very tired
+        }
+        // Neglect penalty: Mood decays by 1 every 15 seconds if not played with
+        const neglectDecay = Math.floor(timeSincePlayed / 15000);
+        if (neglectDecay > 0) {
+            moodDecay += neglectDecay;
         }
 
+        const newMood = Math.max(0, prevPet.status.mood - moodDecay);
 
         const newStatus = {
-            hunger: Math.max(0, prevPet.status.hunger - hungerDecay),
-            energy: Math.max(0, prevPet.status.energy - energyDecay),
-            mood: Math.max(0, prevPet.status.mood - moodDecay),
+            hunger: newHunger,
+            energy: newEnergy,
+            mood: newMood,
         };
 
         const newTimestamps = {
@@ -140,7 +149,7 @@ export default function PetProfilePage() {
         }
         
         // Check for notification trigger
-        if (!notificationCooldown.current && (newStatus.hunger < 20 || newStatus.energy < 30 || newStatus.mood < 40)) {
+        if (!notificationCooldown.current && (newStatus.hunger < 30 || newStatus.energy < 40 || newStatus.mood < 50)) {
             notificationCooldown.current = true;
             createNotification({
                 name: prevPet.name,
