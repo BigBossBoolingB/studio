@@ -8,6 +8,7 @@ import {
 import { createNotification } from '@/ai/flows/create-notification-flow';
 import { chatWithPet } from '@/ai/flows/chat-with-pet-flow';
 import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
+import { simulateBattle, BattleOutput } from '@/ai/flows/battle-flow';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
@@ -28,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
+import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -142,6 +144,12 @@ export default function PetProfilePage() {
       elementalAffinity: element,
       level: 1,
       xp: 0,
+      attributes: { // Give new pets some random stats
+        strength: Math.floor(Math.random() * 10) + 1,
+        agility: Math.floor(Math.random() * 10) + 1,
+        intelligence: Math.floor(Math.random() * 10) + 1,
+        vitality: Math.floor(Math.random() * 10) + 1,
+      },
       status: { mood: 100, hunger: 100, energy: 100 },
       timestamps: { lastFed: new Date().getTime(), lastPlayed: new Date().getTime() },
       personalityTraits: ['Curious'],
@@ -162,6 +170,10 @@ export default function PetProfilePage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isPetTyping, setIsPetTyping] = useState(false);
   const notificationCooldown = useRef(false);
+
+  // Battle state
+  const [isBattling, setIsBattling] = useState(false);
+  const [battleResult, setBattleResult] = useState<BattleOutput | null>(null);
 
   useEffect(() => {
     setPet(getInitialPetData());
@@ -478,6 +490,80 @@ export default function PetProfilePage() {
     }
   };
 
+  const handleStartBattle = async () => {
+    if (!pet) return;
+    setIsBattling(true);
+    setBattleResult(null);
+    try {
+        const opponent = {
+            name: 'Rogue Drone',
+            species: 'Drone',
+            level: pet.level, // Let's make it the same level for a fair fight
+            attributes: {
+                strength: 10 + pet.level,
+                agility: 10 + pet.level,
+                intelligence: 5,
+                vitality: 10 + pet.level,
+            }
+        };
+
+        const result = await simulateBattle({
+            playerCritter: {
+                name: pet.name,
+                species: pet.species,
+                level: pet.level,
+                attributes: pet.attributes
+            },
+            opponentCritter: opponent,
+        });
+
+        setBattleResult(result);
+        const historyMessage = result.winner === pet.name
+            ? `Defeated ${opponent.name} in a battle!`
+            : `Was defeated by ${opponent.name} in a battle.`;
+        
+        setPet(prev => prev ? { ...prev, interactionHistory: [historyMessage, ...prev.interactionHistory]} : null);
+
+    } catch (error) {
+        console.error('Error simulating battle:', error);
+        toast({
+            variant: 'destructive',
+            title: 'Battle Error',
+            description: 'Could not simulate the battle. Please try again.',
+        });
+    } finally {
+        setIsBattling(false);
+    }
+  };
+
+  const handleClaimVictory = (xpReward: number) => {
+    if (!pet) return;
+    
+    let newXp = pet.xp + xpReward;
+    let newLevel = pet.level;
+    let newHistory = [...pet.interactionHistory];
+
+    newHistory.unshift(`Claimed ${xpReward} XP from a battle victory!`);
+
+    while (newXp >= 100) {
+        newLevel += 1;
+        newXp -= 100;
+        newHistory.unshift(`Leveled up to level ${newLevel}!`);
+    }
+
+    setPet({
+        ...pet,
+        xp: newXp,
+        level: newLevel,
+        interactionHistory: newHistory,
+    });
+    setBattleResult(null); // Reset battle state
+    toast({
+        title: "Victory!",
+        description: `You claimed ${xpReward} XP for ${pet.name}.`
+    });
+  }
+
 
   if (!pet) {
     // Loading state or placeholder
@@ -533,6 +619,13 @@ export default function PetProfilePage() {
             messages={messages}
             isTyping={isPetTyping}
             onSendMessage={handleSendMessage}
+            />
+          <PetBattleArenaCard
+            petName={pet.name}
+            isBattling={isBattling}
+            battleResult={battleResult}
+            onStartBattle={handleStartBattle}
+            onClaimVictory={handleClaimVictory}
             />
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
