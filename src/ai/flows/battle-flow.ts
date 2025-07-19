@@ -25,7 +25,9 @@ const CritterSchema = z.object({
 const BattleInputSchema = z.object({
   player: CritterSchema,
   opponent: CritterSchema,
-  environment: z.string().describe('The environment where the battle takes place.'),
+  environment: z
+    .string()
+    .describe('The environment where the battle takes place.'),
 });
 export type BattleInput = z.infer<typeof BattleInputSchema>;
 
@@ -47,6 +49,7 @@ const prompt = ai.definePrompt({
   name: 'battlePrompt',
   input: { schema: BattleInputSchema },
   output: { schema: BattleOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are a battle commentator for a game called CritterCraft. Your job is to create an exciting, turn-by-turn narrative for a fight between two critters.
 
 The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters. For example, a "Flame Squirrel" would have an advantage in "Geothermal Vents", while a "Rock Golem" might be slower in a "Flooded Cavern".
