@@ -147,6 +147,7 @@ export default function PetProfilePage() {
                 species: prevPet.species,
                 status: newStatus,
                 personalityTraits: prevPet.personalityTraits,
+                interactionHistory: prevPet.interactionHistory.slice(0, 5),
             }).then(notification => {
                 toast({
                     title: notification.title,

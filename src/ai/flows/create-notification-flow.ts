@@ -21,6 +21,11 @@ const CreateNotificationInputSchema = z.object({
   personalityTraits: z
     .array(z.string())
     .describe('The list of current personality traits the pet has.'),
+  interactionHistory: z
+    .array(z.string())
+    .describe(
+      'A log of recent interactions the owner has had with the pet.'
+    ),
 });
 export type CreateNotificationInput = z.infer<
   typeof CreateNotificationInputSchema
@@ -60,9 +65,15 @@ Its current status is:
 - Hunger: {{{status.hunger}}}/100
 - Energy: {{{status.energy}}}/100
 
-Analyze the pet's most pressing need (the lowest stat) and its personality.
-Write a short, one-sentence message from the pet's perspective.
-For example, if the pet is hungry and curious, it might say 'My circuits are rumbling... is there a new type of battery pack we could try?'. If it has low energy and is loyal, it might say 'Just resting my eyes, but I'm ready to play whenever you are!'.
+Its recent interaction history is:
+{{#each interactionHistory}}
+- {{{this}}}
+{{/each}}
+
+Analyze the pet's most pressing need (the lowest stat), its personality, and its recent history.
+Write a short, one-sentence message from the pet's perspective that feels contextual.
+For example, if the pet has low energy and recently completed a quest, it might say 'That last quest was a real workout, I need a nap!'.
+If the pet is hungry and its owner just fed it a 'Basic Kibble', it might say 'That kibble was okay, but my circuits are still rumbling for a new type of battery pack!'.
 
 Generate a title and a message.`,
 });
