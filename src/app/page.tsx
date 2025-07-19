@@ -1,9 +1,13 @@
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
+  CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -13,19 +17,28 @@ export default function Home() {
           Welcome to CritterCraft Companion!
         </h1>
         <p className="mt-4 text-muted-foreground md:text-xl">
-          Your one-stop-shop for managing your digital pets.
+          Your AI-powered guide to developing your digital pets.
         </p>
       </div>
+
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Get Started</CardTitle>
+          <CardTitle>Your First Critter</CardTitle>
+          <CardDescription>
+            Meet Sparky, your new RoboDog. Let's see how he's doing.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <p className="text-muted-foreground">
-            It looks like you don't have any critters yet. Let's create your
-            first one!
+            View your critter's profile to check its status, manage its
+            personality, and see its history.
           </p>
         </CardContent>
+        <CardFooter>
+          <Button asChild className="w-full">
+            <Link href="/pet/1">View Sparky's Profile</Link>
+          </Button>
+        </CardFooter>
       </Card>
     </main>
   );

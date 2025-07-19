@@ -1,22 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 257 100% 97%;
+    --background: 257 100% 98%; /* Very light lavender (#F5F0FF) */
     --foreground: 257 25% 25%;
     --card: 0 0% 100%;
     --card-foreground: 257 25% 25%;
     --popover: 0 0% 100%;
     --popover-foreground: 257 25% 25%;
-    --primary: 257 100% 87%;
+    --primary: 257 100% 87%; /* Soft lavender (#D0B8FF) */
     --primary-foreground: 257 50% 20%;
     --secondary: 257 50% 92%;
     --secondary-foreground: 257 50% 20%;
     --muted: 257 50% 92%;
     --muted-foreground: 257 25% 55%;
-    --accent: 257 44% 67%;
+    --accent: 257 44% 67%; /* Muted purple (#9A82D4) */
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
@@ -39,19 +41,19 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 257 20% 10%;
+    --background: 257 20% 10%; /* Very light lavender (dark theme) */
     --foreground: 257 20% 95%;
     --card: 257 20% 15%;
     --card-foreground: 257 20% 95%;
     --popover: 257 20% 10%;
     --popover-foreground: 257 20% 95%;
-    --primary: 257 100% 87%;
+    --primary: 257 100% 87%; /* Soft lavender (#D0B8FF) */
     --primary-foreground: 257 50% 20%;
     --secondary: 257 20% 25%;
     --secondary-foreground: 257 20% 95%;
     --muted: 257 20% 25%;
     --muted-foreground: 257 20% 65%;
-    --accent: 257 44% 67%;
+    --accent: 257 44% 67%; /* Muted purple (#9A82D4) */
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
@@ -80,5 +82,6 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Space Grotesk', sans-serif;
   }
 }
