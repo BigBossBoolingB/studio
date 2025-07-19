@@ -23,8 +23,10 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { generatePetImage } from '@/ai/flows/generate-pet-image-flow';
-import { Sparkles, Loader } from 'lucide-react';
+import { Sparkles, Loader, Dices } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import Image from 'next/image';
+import { generateSlug } from 'random-word-slugs';
 
 const speciesOptions = [
   'RoboDog',
@@ -33,8 +35,20 @@ const speciesOptions = [
   'Cloud Cat',
   'Rock Frog',
   'Flower Sprite',
+  'Electric Eel',
+  'Clockwork Mouse',
 ];
 const elementOptions = ['Tech', 'Fire', 'Water', 'Nature', 'Light', 'Shadow'];
+const MAX_GENERATIONS = 5;
+
+const randomDescriptions = [
+    'A fluffy red panda with a tiny wizard hat',
+    'A cybernetic cat with glowing blue stripes',
+    'A small rock that is also a frog',
+    'A mischievous ghost that loves to play pranks',
+    'A majestic lion with a mane made of fire',
+    'A wise old owl with spectacles',
+]
 
 export default function CreatePetPage() {
   const router = useRouter();
@@ -44,14 +58,25 @@ export default function CreatePetPage() {
   const [element, setElement] = useState('');
   const [description, setDescription] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [generatedImages, setGeneratedImages] = useState<string[]>([]);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [generationCount, setGenerationCount] = useState(0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !species || !element || !description) {
       toast({
         variant: 'destructive',
         title: 'Missing fields',
-        description: 'Please fill out all fields to create your pet.',
+        description: 'Please fill out all fields to generate your pet.',
+      });
+      return;
+    }
+    if (generationCount >= MAX_GENERATIONS) {
+      toast({
+        variant: 'destructive',
+        title: 'Max generations reached',
+        description: `You can only generate up to ${MAX_GENERATIONS} images.`,
       });
       return;
     }
@@ -59,19 +84,10 @@ export default function CreatePetPage() {
     setIsLoading(true);
 
     try {
-      // Combine the structured and unstructured data for a better prompt
       const fullDescription = `${description}, a ${species} with a ${element} elemental affinity.`;
-      
       const result = await generatePetImage({ description: fullDescription });
-
-      // We'll use sessionStorage to pass the image data URI to the next page.
-      const newPetId = Date.now().toString(); // Simple unique ID for demo
-      sessionStorage.setItem(`petImage_${newPetId}`, result.imageDataUri);
-
-      // We pass name and species via query params.
-      const query = new URLSearchParams({ name, species, element }).toString();
-      router.push(`/pet/${newPetId}?${query}`);
-
+      setGeneratedImages((prev) => [...prev, result.imageDataUri]);
+      setGenerationCount((prev) => prev + 1);
     } catch (error) {
       console.error('Error generating pet image:', error);
       toast({
@@ -79,19 +95,60 @@ export default function CreatePetPage() {
         title: 'Image Generation Failed',
         description: 'Could not create the pet image. Please try again.',
       });
+    } finally {
       setIsLoading(false);
     }
   };
 
+  const handleMint = () => {
+    if (!selectedImage) {
+        toast({
+            variant: 'destructive',
+            title: 'No Image Selected',
+            description: 'Please select an image to mint.',
+        });
+        return;
+    }
+    const newPetId = Date.now().toString();
+    sessionStorage.setItem(`petImage_${newPetId}`, selectedImage);
+    const query = new URLSearchParams({ name, species, element }).toString();
+    router.push(`/pet/${newPetId}?${query}`);
+  }
+
+  const handleRandomize = () => {
+    const randomSpecies = speciesOptions[Math.floor(Math.random() * speciesOptions.length)];
+    const randomElement = elementOptions[Math.floor(Math.random() * elementOptions.length)];
+    const randomName = generateSlug(2, { format: 'title' });
+    const randomDesc = randomDescriptions[Math.floor(Math.random() * randomDescriptions.length)];
+
+    setName(randomName);
+    setSpecies(randomSpecies);
+    setElement(randomElement);
+    setDescription(randomDesc);
+    setGeneratedImages([]);
+    setSelectedImage(null);
+    setGenerationCount(0);
+  }
+
+  const canGenerate = generationCount < MAX_GENERATIONS;
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-24">
-      <Card className="w-full max-w-lg">
-        <form onSubmit={handleSubmit}>
+    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8">
+      <Card className="w-full max-w-2xl">
+        <form onSubmit={handleGenerate}>
           <CardHeader>
-            <CardTitle>Create a New Critter</CardTitle>
-            <CardDescription>
-              Describe your new companion and our AI will bring it to life!
-            </CardDescription>
+            <div className="flex justify-between items-start">
+                <div>
+                    <CardTitle>Create a New Critter</CardTitle>
+                    <CardDescription>
+                    Describe your new companion and our AI will bring it to life!
+                    </CardDescription>
+                </div>
+                <Button type="button" variant="outline" onClick={handleRandomize} disabled={isLoading}>
+                    <Dices className="mr-2"/>
+                    Feeling Lucky?
+                </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -149,21 +206,45 @@ export default function CreatePetPage() {
                 rows={3}
               />
             </div>
+             { generatedImages.length > 0 && (
+                <div className="space-y-2 pt-4">
+                    <Label>Select Your Favorite Image</Label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                        {generatedImages.map((imgSrc, index) => (
+                           <div key={index} className="relative">
+                             <Image
+                                src={imgSrc}
+                                alt={`Generated Pet ${index + 1}`}
+                                width={200}
+                                height={200}
+                                className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${selectedImage === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
+                                onClick={() => setSelectedImage(imgSrc)}
+                                />
+                           </div>
+                        ))}
+                    </div>
+                </div>
+             )}
           </CardContent>
-          <CardFooter>
-            <Button type="submit" className="w-full" disabled={isLoading}>
+          <CardFooter className="flex-col gap-4">
+            <Button type="submit" className="w-full" disabled={isLoading || !canGenerate}>
               {isLoading ? (
                 <>
                   <Loader className="animate-spin mr-2 h-4 w-4" />
-                  Generating Your Pet...
+                  Generating Image...
                 </>
               ) : (
                 <>
                   <Sparkles className="mr-2 h-4 w-4" />
-                  Mint Your Pet
+                  Generate Image ({MAX_GENERATIONS - generationCount} left)
                 </>
               )}
             </Button>
+            {generatedImages.length > 0 && (
+                 <Button type="button" onClick={handleMint} className="w-full" variant="secondary" disabled={!selectedImage || isLoading}>
+                    Mint Your Pet
+                </Button>
+            )}
           </CardFooter>
         </form>
       </Card>
