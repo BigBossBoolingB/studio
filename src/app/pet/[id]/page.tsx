@@ -33,14 +33,15 @@ import { useState } from 'react';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
-  { id: 'food_1', name: 'Basic Kibble', type: 'food', value: 15, icon: Bone },
-  { id: 'toy_1', name: 'Rubber Ball', type: 'toy', value: 20, icon: Gamepad2 },
+  { id: 'food_1', name: 'Basic Kibble', type: 'food', value: 15, icon: Bone, xp: 5 },
+  { id: 'toy_1', name: 'Rubber Ball', type: 'toy', value: 20, icon: Gamepad2, xp: 10 },
   {
     id: 'food_2',
     name: 'Premium Battery Pack',
     type: 'food',
     value: 30,
     icon: Bone,
+    xp: 15,
   },
 ];
 
@@ -91,6 +92,16 @@ export default function PetProfilePage() {
 
     let newStatus = { ...pet.status };
     let newHistory = [...pet.interactionHistory];
+    let newXp = pet.xp + item.xp;
+    let newLevel = pet.level;
+    
+    // Handle Level up
+    if (newXp >= 100) {
+        newLevel += 1;
+        newXp -= 100;
+        newHistory.unshift(`Leveled up to level ${newLevel}!`);
+    }
+
 
     if (item.type === 'food') {
       newStatus.hunger = Math.min(100, pet.status.hunger + item.value);
@@ -105,6 +116,8 @@ export default function PetProfilePage() {
       ...pet,
       status: newStatus,
       interactionHistory: newHistory,
+      xp: newXp,
+      level: newLevel,
     });
 
     // Remove item from inventory
