@@ -14,7 +14,8 @@ import { PetAttributesCard } from '@/components/critter/PetAttributesCard';
 import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
-import { Bone, Gamepad2 } from 'lucide-react';
+import { Bone, Gamepad2, Medal } from 'lucide-react';
+import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -29,6 +30,25 @@ const MOCK_INVENTORY = [
     xp: 15,
   },
 ];
+
+const MOCK_QUESTS = [
+    {
+        id: 'quest_1',
+        title: 'Neighborhood Watch',
+        description: 'Patrol the perimeter to keep the area safe.',
+        reward: { xp: 50 },
+        status: 'active',
+        icon: Medal,
+    },
+    {
+        id: 'quest_2',
+        title: 'Drone Menace',
+        description: 'A rogue drone is causing trouble. Take it down!',
+        reward: { xp: 75 },
+        status: 'active',
+        icon: Medal,
+    }
+]
 
 // Mock data - in a real app, this would be fetched from a blockchain/database
 const MOCK_PET_DATA = {
@@ -62,6 +82,7 @@ const MOCK_PET_DATA = {
 
 export type PetType = typeof MOCK_PET_DATA;
 export type InventoryItemType = typeof MOCK_INVENTORY[0];
+export type QuestType = typeof MOCK_QUESTS[0];
 
 
 export default function PetProfilePage() {
@@ -70,6 +91,7 @@ export default function PetProfilePage() {
 
   const [pet, setPet] = useState<PetType>(MOCK_PET_DATA);
   const [inventory, setInventory] = useState(MOCK_INVENTORY);
+  const [quests, setQuests] = useState(MOCK_QUESTS);
   const [suggestions, setSuggestions] = useState<SuggestTraitsOutput | null>(
     null
   );
@@ -109,6 +131,32 @@ export default function PetProfilePage() {
 
     setInventory(inventory.filter((i) => i.id !== itemId));
   };
+  
+  const handleCompleteQuest = (questId: string) => {
+    const quest = quests.find((q) => q.id === questId);
+    if (!quest || quest.status !== 'active') return;
+
+    let newXp = pet.xp + quest.reward.xp;
+    let newLevel = pet.level;
+    let newHistory = [...pet.interactionHistory];
+
+    newHistory.unshift(`Completed quest: "${quest.title}" and earned ${quest.reward.xp} XP!`);
+
+    while (newXp >= 100) {
+        newLevel += 1;
+        newXp -= 100;
+        newHistory.unshift(`Leveled up to level ${newLevel}!`);
+    }
+
+    setPet({
+        ...pet,
+        xp: newXp,
+        level: newLevel,
+        interactionHistory: newHistory,
+    });
+
+    setQuests(quests.map(q => q.id === questId ? {...q, status: 'completed'} : q));
+  }
 
   const handleGetSuggestions = async () => {
     setIsLoading(true);
@@ -152,6 +200,7 @@ export default function PetProfilePage() {
         <div className="lg:col-span-2 space-y-6">
           <PetAttributesCard attributes={pet.attributes} />
           <PetPersonalityCard traits={pet.personalityTraits} />
+          <PetQuestsCard quests={quests} onCompleteQuest={handleCompleteQuest}/>
           <PetEvolutionCard
             isLoading={isLoading}
             suggestions={suggestions}
