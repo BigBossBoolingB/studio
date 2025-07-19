@@ -7,7 +7,7 @@ import {
 } from '@/ai/flows/suggest-traits-flow';
 import { createNotification } from '@/ai/flows/create-notification-flow';
 import { useState, useEffect, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
 import { PetInfoCard } from '@/components/critter/PetInfoCard';
 import { PetStatusCard } from '@/components/critter/PetStatusCard';
@@ -16,11 +16,13 @@ import { PetAttributesCard } from '@/components/critter/PetAttributesCard';
 import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
-import { Bone, Gamepad2, Medal, Search } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PetElementalAffinityCard } from '@/components/critter/PetElementalAffinityCard';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -97,10 +99,35 @@ export type QuestType = typeof MOCK_QUESTS[0];
 
 export default function PetProfilePage() {
   const params = useParams();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
   const id = params.id as string;
   const { toast } = useToast();
+  
+  const getInitialPetData = () => {
+    if (id === '1') {
+      return MOCK_PET_DATA;
+    }
+    // For any other ID, we assume it's a newly created pet
+    const name = searchParams.get('name') || 'New Critter';
+    const species = searchParams.get('species') || 'Unknown';
+    return {
+      ...MOCK_PET_DATA,
+      id: id,
+      name,
+      species,
+      level: 1,
+      xp: 0,
+      status: { mood: 100, hunger: 100, energy: 100 },
+      timestamps: { lastFed: new Date().getTime(), lastPlayed: new Date().getTime() },
+      personalityTraits: ['Curious'],
+      interactionHistory: [`${name} the ${species} was just minted!`],
+      image: `https://placehold.co/400x400.png`
+    };
+  }
 
-  const [pet, setPet] = useState<PetType>(MOCK_PET_DATA);
+  const [pet, setPet] = useState<PetType>(getInitialPetData());
   const [inventory, setInventory] = useState(MOCK_INVENTORY);
   const [quests, setQuests] = useState(MOCK_QUESTS);
   const [suggestions, setSuggestions] = useState<SuggestTraitsOutput | null>(
@@ -377,6 +404,14 @@ export default function PetProfilePage() {
 
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
+      <header className="mb-6 flex justify-end">
+        <Button asChild variant="outline">
+          <Link href="/">
+            <Home className="mr-2" />
+            Back to Home
+          </Link>
+        </Button>
+      </header>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
           <PetInfoCard pet={pet} />
