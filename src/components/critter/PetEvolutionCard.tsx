@@ -36,7 +36,7 @@ export function PetEvolutionCard({
           Suggest new traits for your pet based on its history.
         </CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-h-[120px]">
         {isLoading && (
           <div className="flex items-center justify-center p-8">
             <Loader className="animate-spin h-8 w-8 text-primary" />
@@ -67,6 +67,13 @@ export function PetEvolutionCard({
                 </Button>
               </div>
             ))}
+          </div>
+        )}
+         {!isLoading && !suggestions && (
+          <div className="flex items-center justify-center h-full pt-4">
+            <p className="text-muted-foreground text-center">
+              Click the button below to get new trait suggestions from our AI Personality Engine.
+            </p>
           </div>
         )}
       </CardContent>

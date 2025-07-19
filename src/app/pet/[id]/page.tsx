@@ -5,7 +5,8 @@ import {
   suggestTraits,
   SuggestTraitsOutput,
 } from '@/ai/flows/suggest-traits-flow';
-import { useState, useEffect } from 'react';
+import { createNotification } from '@/ai/flows/create-notification-flow';
+import { useState, useEffect, useRef } from 'react';
 import { useParams } from 'next/navigation';
 
 import { PetInfoCard } from '@/components/critter/PetInfoCard';
@@ -17,6 +18,7 @@ import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { Bone, Gamepad2, Medal } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
+import { useToast } from '@/hooks/use-toast';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -93,6 +95,7 @@ export type QuestType = typeof MOCK_QUESTS[0];
 export default function PetProfilePage() {
   const params = useParams();
   const id = params.id as string;
+  const { toast } = useToast();
 
   const [pet, setPet] = useState<PetType>(MOCK_PET_DATA);
   const [inventory, setInventory] = useState(MOCK_INVENTORY);
@@ -101,6 +104,7 @@ export default function PetProfilePage() {
     null
   );
   const [isLoading, setIsLoading] = useState(false);
+  const notificationCooldown = useRef(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -134,13 +138,36 @@ export default function PetProfilePage() {
             lastFed: prevPet.timestamps.lastFed + hungerDecay * 5000,
             lastPlayed: prevPet.timestamps.lastPlayed + energyDecay * 10000,
         }
+        
+        // Check for notification trigger
+        if (!notificationCooldown.current && (newStatus.hunger < 20 || newStatus.energy < 30 || newStatus.mood < 40)) {
+            notificationCooldown.current = true;
+            createNotification({
+                name: prevPet.name,
+                species: prevPet.species,
+                status: newStatus,
+                personalityTraits: prevPet.personalityTraits,
+            }).then(notification => {
+                toast({
+                    title: notification.title,
+                    description: notification.message,
+                });
+            }).catch(error => {
+                console.error("Failed to get notification:", error);
+            });
+
+            // Set cooldown for 1 minute
+            setTimeout(() => {
+                notificationCooldown.current = false;
+            }, 60000);
+        }
 
         return { ...prevPet, status: newStatus, timestamps: newTimestamps };
       });
     }, 5000); // Update every 5 seconds
 
     return () => clearInterval(interval);
-  }, []);
+  }, [toast]);
 
   const handleUseItem = (itemId: string) => {
     const item = inventory.find((i) => i.id === itemId);
@@ -219,6 +246,11 @@ export default function PetProfilePage() {
       setSuggestions(result);
     } catch (error) {
       console.error('Error getting trait suggestions:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not get AI suggestions. Please try again.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -262,5 +294,3 @@ export default function PetProfilePage() {
     </main>
   );
 }
-
-    

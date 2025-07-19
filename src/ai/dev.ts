@@ -3,3 +3,4 @@ config();
 
 // Import your Genkit flows here
 import '@/ai/flows/suggest-traits-flow';
+import '@/ai/flows/create-notification-flow';
