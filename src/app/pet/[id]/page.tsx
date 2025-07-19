@@ -145,6 +145,15 @@ const MOCK_OPPONENTS = [
 ];
 export type OpponentType = typeof MOCK_OPPONENTS[0];
 
+const BATTLE_ENVIRONMENTS = [
+    'Standard Arena',
+    'Geothermal Vents',
+    'Flooded Cavern',
+    'Holographic Maze',
+    'Crystal Garden',
+    'Junk Scrapyard',
+];
+
 export default function PetProfilePage() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -215,6 +224,7 @@ export default function PetProfilePage() {
   const [isBattling, setIsBattling] = useState(false);
   const [battleResult, setBattleResult] = useState<BattleOutput | null>(null);
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentType | null>(null);
+  const [battleEnvironment, setBattleEnvironment] = useState<string>('');
 
   useEffect(() => {
     setPet(getInitialPetData());
@@ -583,6 +593,11 @@ export default function PetProfilePage() {
     if (!pet || !selectedOpponent) return;
     setIsBattling(true);
     setBattleResult(null);
+
+    // Select a random environment for the battle
+    const env = BATTLE_ENVIRONMENTS[Math.floor(Math.random() * BATTLE_ENVIRONMENTS.length)];
+    setBattleEnvironment(env);
+    
     try {
         const result = await battle({
             player: {
@@ -596,7 +611,8 @@ export default function PetProfilePage() {
                 species: selectedOpponent.species,
                 level: selectedOpponent.level,
                 attributes: selectedOpponent.attributes,
-            }
+            },
+            environment: env,
         });
         setBattleResult(result);
     } catch(error) {
@@ -643,6 +659,7 @@ export default function PetProfilePage() {
     setBattleResult(null);
     setSelectedOpponent(null);
     setIsBattling(false);
+    setBattleEnvironment('');
   }
 
 
@@ -715,6 +732,7 @@ export default function PetProfilePage() {
             battleResult={battleResult}
             onStartBattle={handleStartBattle}
             onFinishBattle={handleFinishBattle}
+            battleEnvironment={battleEnvironment}
             />
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />

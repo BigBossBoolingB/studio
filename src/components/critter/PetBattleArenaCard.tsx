@@ -9,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Swords, Shield, ChevronRight } from 'lucide-react';
+import { Loader, Swords, Shield, ChevronRight, Globe } from 'lucide-react';
 import { BattleOutput } from '@/ai/flows/battle-flow';
 import { OpponentType } from '@/app/pet/[id]/page';
 import Image from 'next/image';
@@ -23,6 +23,7 @@ interface PetBattleArenaCardProps {
   battleResult: BattleOutput | null;
   onStartBattle: () => void;
   onFinishBattle: () => void;
+  battleEnvironment: string;
 }
 
 export function PetBattleArenaCard({
@@ -33,6 +34,7 @@ export function PetBattleArenaCard({
   battleResult,
   onStartBattle,
   onFinishBattle,
+  battleEnvironment,
 }: PetBattleArenaCardProps) {
   const getOutcomeMessage = () => {
     if (!battleResult) return null;
@@ -61,15 +63,23 @@ export function PetBattleArenaCard({
           Challenge other critters to test your pet's strength and earn rewards.
         </CardDescription>
       </CardHeader>
-      <CardContent className="min-h-[200px] flex items-center justify-center">
+      <CardContent className="min-h-[200px] flex flex-col items-center justify-center">
         {isBattling ? (
           <div className="flex flex-col items-center gap-4 text-center">
             <Loader className="animate-spin h-8 w-8 text-primary" />
             <p className="text-muted-foreground">Battle in progress...</p>
+            <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Globe className="h-4 w-4"/>
+                Environment: <span className="font-semibold text-foreground">{battleEnvironment}</span>
+            </p>
           </div>
         ) : battleResult ? (
           <div className="w-full space-y-4 text-center">
             {getOutcomeMessage()}
+            <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
+                <Globe className="h-4 w-4"/>
+                Fought in: <span className="font-semibold text-foreground">{battleEnvironment}</span>
+            </p>
             <div className="text-base text-muted-foreground bg-secondary/50 p-4 rounded-md">
               <p>{battleResult.battleLog}</p>
             </div>

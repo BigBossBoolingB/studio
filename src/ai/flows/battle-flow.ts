@@ -25,6 +25,7 @@ const CritterSchema = z.object({
 const BattleInputSchema = z.object({
   player: CritterSchema,
   opponent: CritterSchema,
+  environment: z.string().describe('The environment where the battle takes place.'),
 });
 export type BattleInput = z.infer<typeof BattleInputSchema>;
 
@@ -48,6 +49,8 @@ const prompt = ai.definePrompt({
   output: { schema: BattleOutputSchema },
   prompt: `You are a battle commentator for a game called CritterCraft. Your job is to create an exciting, turn-by-turn narrative for a fight between two critters.
 
+The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters. For example, a "Flame Squirrel" would have an advantage in "Geothermal Vents", while a "Rock Golem" might be slower in a "Flooded Cavern".
+
 The player's critter is:
 - Name: {{{player.name}}}
 - Species: {{{player.species}}}
@@ -60,8 +63,8 @@ The opponent's critter is:
 - Level: {{{opponent.level}}}
 - Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
 
-1.  **Simulate the Battle**: Based on their levels and stats, determine who would likely win. The critter with higher overall stats and level should have an advantage. Strength should influence attack power, agility should influence dodging, intelligence could influence special tactics, and vitality influences resilience.
-2.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks, and the final move that decides the winner. Make it exciting and specific to the critters' species!
+1.  **Simulate the Battle**: Based on their levels, stats, and the environment, determine who would likely win. The critter with higher overall stats and level should have an advantage, but the environment can be a deciding factor. Strength should influence attack power, agility should influence dodging, intelligence could influence special tactics, and vitality influences resilience.
+2.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks, and how the environment played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
 3.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
 });
 
