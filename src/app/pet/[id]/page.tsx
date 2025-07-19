@@ -109,9 +109,20 @@ export default function PetProfilePage() {
     if (id === '1') {
       return MOCK_PET_DATA;
     }
+    
     // For any other ID, we assume it's a newly created pet
     const name = searchParams.get('name') || 'New Critter';
-    const species = searchParams.get('species') || 'Unknown';
+    const species = searchParams.get('species') || 'AI Pet';
+    
+    let image = `https://placehold.co/400x400.png`;
+    if (typeof window !== 'undefined') {
+        const storedImage = sessionStorage.getItem(`petImage_${id}`);
+        if (storedImage) {
+            image = storedImage;
+            sessionStorage.removeItem(`petImage_${id}`); // Clean up after use
+        }
+    }
+
     return {
       ...MOCK_PET_DATA,
       id: id,
@@ -123,11 +134,11 @@ export default function PetProfilePage() {
       timestamps: { lastFed: new Date().getTime(), lastPlayed: new Date().getTime() },
       personalityTraits: ['Curious'],
       interactionHistory: [`${name} the ${species} was just minted!`],
-      image: `https://placehold.co/400x400.png`
+      image: image,
     };
   }
 
-  const [pet, setPet] = useState<PetType>(getInitialPetData());
+  const [pet, setPet] = useState<PetType | null>(null);
   const [inventory, setInventory] = useState(MOCK_INVENTORY);
   const [quests, setQuests] = useState(MOCK_QUESTS);
   const [suggestions, setSuggestions] = useState<SuggestTraitsOutput | null>(
@@ -138,6 +149,13 @@ export default function PetProfilePage() {
   const notificationCooldown = useRef(false);
 
   useEffect(() => {
+    setPet(getInitialPetData());
+  }, [id]);
+
+
+  useEffect(() => {
+    if (!pet) return;
+
     const interval = setInterval(() => {
         // Check for runaway status first
         const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
@@ -170,6 +188,7 @@ export default function PetProfilePage() {
 
 
       setPet((prevPet) => {
+        if (!prevPet) return null;
         const now = new Date().getTime();
         const timeSinceFed = now - prevPet.timestamps.lastFed;
         const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
@@ -238,9 +257,10 @@ export default function PetProfilePage() {
     }, 5000); // Update every 5 seconds
 
     return () => clearInterval(interval);
-  }, [toast, pet.timestamps.lastPlayed, isRunaway, pet.name]);
+  }, [toast, pet, isRunaway]);
 
   const handleInteraction = (interactionType: 'food' | 'toy') => {
+    if (!pet) return;
     const items = inventory.filter(i => i.type === interactionType);
     if (items.length === 0) {
         toast({
@@ -297,15 +317,16 @@ export default function PetProfilePage() {
   };
   
   const handleCompleteQuest = (questId: string) => {
+    if (!pet) return;
     const quest = quests.find((q) => q.id === questId);
     if (!quest || quest.status !== 'active') return;
 
     if (quest.id === 'quest_runaway') {
         setIsRunaway(false);
         setPet(prevPet => ({
-            ...prevPet,
+            ...prevPet!,
             timestamps: {
-                ...prevPet.timestamps,
+                ...prevPet!.timestamps,
                 lastPlayed: new Date().getTime(),
             },
             status: {
@@ -313,7 +334,7 @@ export default function PetProfilePage() {
                 hunger: 50,
                 energy: 50,
             },
-            interactionHistory: [`Found ${pet.name} and brought them home!`, ...prevPet.interactionHistory]
+            interactionHistory: [`Found ${pet.name} and brought them home!`, ...prevPet!.interactionHistory]
         }));
         toast({
             title: `Welcome Home, ${pet.name}!`,
@@ -344,6 +365,7 @@ export default function PetProfilePage() {
   }
 
   const handleGetSuggestions = async () => {
+    if (!pet) return;
     setIsLoading(true);
     setSuggestions(null);
     try {
@@ -366,6 +388,7 @@ export default function PetProfilePage() {
   };
 
   const handleAcceptTrait = (trait: string) => {
+    if (!pet) return;
     if (!pet.personalityTraits.includes(trait)) {
       setPet({
         ...pet,
@@ -378,6 +401,15 @@ export default function PetProfilePage() {
       setSuggestions(null);
     }
   };
+  
+  if (!pet) {
+    // Loading state or placeholder
+    return (
+        <main className="container mx-auto p-4 md:p-8 lg:p-12 flex justify-center items-center">
+            <p>Loading pet...</p>
+        </main>
+    )
+  }
 
   if (isRunaway) {
     return (

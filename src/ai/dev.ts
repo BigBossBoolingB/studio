@@ -4,3 +4,4 @@ config();
 // Import your Genkit flows here
 import '@/ai/flows/suggest-traits-flow';
 import '@/ai/flows/create-notification-flow';
+import '@/ai/flows/generate-pet-image-flow';
