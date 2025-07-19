@@ -18,9 +18,7 @@ const GeneratePetImageInputSchema = z.object({
 export type GeneratePetImageInput = z.infer<typeof GeneratePetImageInputSchema>;
 
 const GeneratePetImageOutputSchema = z.object({
-  imageDataUri: z
-    .string()
-    .describe('The generated image as a data URI.'),
+  imageDataUri: z.string().describe('The generated image as a data URI.'),
 });
 export type GeneratePetImageOutput = z.infer<
   typeof GeneratePetImageOutputSchema

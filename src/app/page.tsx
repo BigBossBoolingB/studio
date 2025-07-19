@@ -7,12 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
+import { PawPrint } from "lucide-react";
 import Link from "next/link";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-24 space-y-8">
+    <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-24 space-y-8">
       <div className="text-center">
         <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
           Welcome to CritterCraft Companion!
@@ -22,15 +22,16 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="flex items-center gap-8">
-        <Card className="w-full max-w-sm">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-6xl w-full">
+        {/* Sparky's Profile */}
+        <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Your First Critter</CardTitle>
             <CardDescription>
               Meet Sparky, your new RoboDog. Let's see how he's doing.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-grow">
             <p className="text-muted-foreground">
               View your critter's profile to check its status, manage its
               personality, and see its history.
@@ -43,16 +44,15 @@ export default function Home() {
           </CardFooter>
         </Card>
 
-        <Separator orientation="vertical" className="h-48" />
-
-        <Card className="w-full max-w-sm">
+        {/* Create a New Pet */}
+        <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Create a New Pet</CardTitle>
             <CardDescription>
               Mint a brand new Critter and start your journey.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-grow">
             <p className="text-muted-foreground">
               Choose a species and a name to bring your new companion to life.
               What will you create?
@@ -61,6 +61,29 @@ export default function Home() {
           <CardFooter>
             <Button asChild className="w-full" variant="secondary">
               <Link href="/pet/create">Create a New Pet</Link>
+            </Button>
+          </CardFooter>
+        </Card>
+
+        {/* Adopt a Pet */}
+        <Card className="flex flex-col">
+          <CardHeader>
+            <CardTitle>Adopt a Pet</CardTitle>
+            <CardDescription>
+              Give a lonely critter a new home.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex-grow">
+            <p className="text-muted-foreground">
+              Browse the adoption center to find a companion who is waiting for a loving owner.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button asChild className="w-full" variant="outline">
+               <Link href="/pet/adopt">
+                <PawPrint className="mr-2" />
+                Visit Adoption Center
+              </Link>
             </Button>
           </CardFooter>
         </Card>
