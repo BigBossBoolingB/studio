@@ -23,6 +23,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { PetElementalAffinityCard } from '@/components/critter/PetElementalAffinityCard';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
+import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
@@ -90,11 +92,16 @@ const MOCK_PET_DATA = {
     'Won a battle against a rogue drone',
     'Patrols the perimeter every hour',
   ],
+  badges: [
+    { id: 'q1_badge', icon: QuestBadgeIcon, description: 'Mailbot Mayhem Quest' },
+    { id: 't1_badge', icon: TrophyBadgeIcon, description: 'Drone Battle Victor' },
+  ],
 };
 
 export type PetType = typeof MOCK_PET_DATA;
 export type InventoryItemType = typeof MOCK_INVENTORY[0];
 export type QuestType = typeof MOCK_QUESTS[0];
+export type BadgeType = typeof MOCK_PET_DATA.badges[0];
 
 
 export default function PetProfilePage() {
@@ -137,6 +144,7 @@ export default function PetProfilePage() {
       personalityTraits: ['Curious'],
       interactionHistory: [`${name} the ${species} was just minted!`],
       image: image,
+      badges: [],
     };
   }
 
