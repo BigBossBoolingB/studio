@@ -22,7 +22,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users, Store } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users, Store, Vote } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -939,6 +939,12 @@ export default function PetProfilePage() {
             <Link href="/shop">
                 <Store className="mr-2" />
                 My Shop
+            </Link>
+        </Button>
+        <Button asChild variant="outline">
+            <Link href="/governance">
+                <Vote className="mr-2" />
+                Governance
             </Link>
         </Button>
         <Button asChild variant="outline">
