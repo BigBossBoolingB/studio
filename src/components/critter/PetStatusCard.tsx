@@ -11,13 +11,13 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Heart, ToyBrick, Utensils } from 'lucide-react';
+import { Heart, Utensils, Zap, Sparkles, HandSoap, Users } from 'lucide-react';
 import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
 
 interface PetStatusCardProps {
   status: PetType['status'];
   inventory: InventoryItemType[];
-  onInteract: (interactionType: 'food' | 'toy') => void;
+  onInteract: (interactionType: 'food' | 'toy' | 'grooming' | 'social') => void;
 }
 
 export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardProps) {
@@ -29,6 +29,8 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
 
   const hasFood = inventory.some(item => item.type === 'food');
   const hasToy = inventory.some(item => item.type === 'toy');
+  const hasGrooming = inventory.some(item => item.type === 'grooming');
+  const hasSocial = inventory.some(item => item.type === 'social');
 
   return (
     <Card>
@@ -53,20 +55,49 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ToyBrick className="text-blue-400" />
+            <Zap className="text-blue-400" />
             <span>Energy</span>
           </div>
           <Progress value={status.energy} className="w-1/2" indicatorClassName={getProgressColor(status.energy)}/>
         </div>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="text-teal-400" />
+            <span>Happiness</span>
+          </div>
+          <Progress value={status.happiness} className="w-1/2" indicatorClassName={getProgressColor(status.happiness)}/>
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <HandSoap className="text-purple-400" />
+            <span>Hygiene</span>
+          </div>
+          <Progress value={status.hygiene} className="w-1/2" indicatorClassName={getProgressColor(status.hygiene)}/>
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Users className="text-orange-400" />
+            <span>Social</span>
+          </div>
+          <Progress value={status.social} className="w-1/2" indicatorClassName={getProgressColor(status.social)}/>
+        </div>
       </CardContent>
-      <CardFooter className="flex justify-center gap-4">
-          <Button onClick={() => onInteract('food')} disabled={!hasFood}>
+      <CardFooter className="grid grid-cols-2 gap-2">
+          <Button onClick={() => onInteract('food')} disabled={!hasFood} size="sm">
             <Utensils className="mr-2 h-4 w-4"/>
             Feed
           </Button>
-          <Button onClick={() => onInteract('toy')} disabled={!hasToy}>
-            <ToyBrick className="mr-2 h-4 w-4"/>
+          <Button onClick={() => onInteract('toy')} disabled={!hasToy} size="sm">
+            <Sparkles className="mr-2 h-4 w-4"/>
             Play
+          </Button>
+          <Button onClick={() => onInteract('grooming')} disabled={!hasGrooming} size="sm">
+            <HandSoap className="mr-2 h-4 w-4"/>
+            Groom
+          </Button>
+          <Button onClick={() => onInteract('social')} disabled={!hasSocial} size="sm">
+            <Users className="mr-2 h-4 w-4"/>
+            Socialize
           </Button>
       </CardFooter>
     </Card>

@@ -23,7 +23,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, Smile } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +49,8 @@ const MOCK_INVENTORY = [
     icon: Bone,
     xp: 15,
   },
+  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming', value: 25, icon: HandSoap, xp: 5 },
+  { id: 'social_1', name: 'Social Pass', type: 'social', value: 30, icon: Users, xp: 10 },
 ];
 
 const MOCK_QUESTS = [
@@ -126,10 +128,15 @@ const MOCK_PET_DATA = {
     mood: 80, // out of 100
     hunger: 60,
     energy: 75,
+    happiness: 85,
+    hygiene: 70,
+    social: 90,
   },
   timestamps: {
     lastFed: new Date().getTime(),
     lastPlayed: new Date().getTime(),
+    lastGroomed: new Date().getTime(),
+    lastSocialized: new Date().getTime(),
   },
   personalityTraits: ['Loyal', 'Curious', 'Brave', 'Aggressive', 'Sturdy'],
   interactionHistory: [
@@ -239,8 +246,13 @@ export default function PetProfilePage() {
         vitality: Math.floor(Math.random() * 5) + 1,
         charisma: Math.floor(Math.random() * 5) + 1,
       },
-      status: { mood: 100, hunger: 100, energy: 100 },
-      timestamps: { lastFed: new Date().getTime(), lastPlayed: new Date().getTime() },
+      status: { mood: 100, hunger: 100, energy: 100, happiness: 100, hygiene: 100, social: 100 },
+      timestamps: { 
+        lastFed: new Date().getTime(), 
+        lastPlayed: new Date().getTime(),
+        lastGroomed: new Date().getTime(),
+        lastSocialized: new Date().getTime(),
+      },
       personalityTraits: ['Curious'],
       interactionHistory: [`${name} the ${species} was just minted!`],
       image: image,
@@ -319,33 +331,36 @@ export default function PetProfilePage() {
         const now = new Date().getTime();
         const timeSinceFed = now - prevPet.timestamps.lastFed;
         const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
+        const timeSinceGroomed = now - prevPet.timestamps.lastGroomed;
+        const timeSinceSocialized = now - prevPet.timestamps.lastSocialized;
 
-        // Hunger decays over time
-        const hungerDecayRate = 1 / (60 * 60 * 1000); // 1 point per hour
-        const hungerDecay = (timeSinceFed * hungerDecayRate);
+        const hungerDecay = (timeSinceFed * (1 / (60 * 60 * 1000))); // 1/hr
+        const energyDecay = (timeSincePlayed * (1 / (2 * 60 * 60 * 1000))); // 1/2hr
+        const happinessDecay = (timeSincePlayed * (1 / (3 * 60 * 60 * 1000))); // 1/3hr
+        const hygieneDecay = (timeSinceGroomed * (1 / (8 * 60 * 60 * 1000))); // 1/8hr
+        const socialDecay = (timeSinceSocialized * (1 / (6 * 60 * 60 * 1000))); // 1/6hr
+
         const newHunger = Math.max(0, prevPet.status.hunger - hungerDecay);
-
-        // Energy decays over time
-        const energyDecayRate = 1 / (2 * 60 * 60 * 1000); // 1 point per 2 hours
-        const energyDecay = (timeSincePlayed * energyDecayRate);
         const newEnergy = Math.max(0, prevPet.status.energy - energyDecay);
+        const newHappiness = Math.max(0, prevPet.status.happiness - happinessDecay);
+        const newHygiene = Math.max(0, prevPet.status.hygiene - hygieneDecay);
+        const newSocial = Math.max(0, prevPet.status.social - socialDecay);
         
-        // Mood decays from low hunger, low energy, or neglect
         let moodDecay = 0;
-        if (newHunger < 25) {
-            moodDecay += 1;
-        }
-        if (newEnergy < 25) {
-            moodDecay += 1;
-        }
-        const neglectDecayRate = 1 / (4 * 60 * 60 * 1000); // 1 point per 4 hours of no play
-        moodDecay += (timeSincePlayed * neglectDecayRate);
+        if (newHunger < 25) moodDecay += 1;
+        if (newEnergy < 25) moodDecay += 1;
+        if (newHappiness < 25) moodDecay += 1;
+        if (newHygiene < 25) moodDecay += 0.5;
+        if (newSocial < 25) moodDecay += 0.5;
         
         const newMood = Math.max(0, prevPet.status.mood - moodDecay);
 
         const newStatus = {
             hunger: newHunger,
             energy: newEnergy,
+            happiness: newHappiness,
+            hygiene: newHygiene,
+            social: newSocial,
             mood: newMood,
         };
         
@@ -355,7 +370,11 @@ export default function PetProfilePage() {
             createNotification({
                 name: prevPet.name,
                 species: prevPet.species,
-                status: newStatus,
+                status: {
+                    mood: newStatus.mood,
+                    hunger: newStatus.hunger,
+                    energy: newStatus.energy
+                },
                 personalityTraits: prevPet.personalityTraits,
                 interactionHistory: prevPet.interactionHistory.slice(0, 5),
             }).then(notification => {
@@ -380,14 +399,14 @@ export default function PetProfilePage() {
     return () => clearInterval(interval);
   }, [toast, pet, isRunaway]);
 
-  const handleInteraction = (interactionType: 'food' | 'toy') => {
+  const handleInteraction = (interactionType: 'food' | 'toy' | 'grooming' | 'social') => {
     if (!pet) return;
     const items = inventory.filter(i => i.type === interactionType);
     if (items.length === 0) {
         toast({
             variant: 'destructive',
-            title: `No ${interactionType}s!`,
-            description: `You don't have any ${interactionType}s in your inventory.`,
+            title: `No ${interactionType} items!`,
+            description: `You don't have any ${interactionType} items in your inventory.`,
         });
         return;
     }
@@ -412,11 +431,23 @@ export default function PetProfilePage() {
       newTimestamps.lastFed = new Date().getTime();
       newHistory.unshift(`Fed ${item.name}`);
     } else if (item.type === 'toy') {
-      newStatus.energy = Math.min(100, pet.status.energy + item.value);
-      newStatus.mood = Math.min(100, pet.status.mood + item.value);
+      newStatus.happiness = Math.min(100, pet.status.happiness + item.value);
+      newStatus.energy = Math.max(0, pet.status.energy - 10); // Playing costs a little energy
       newTimestamps.lastPlayed = new Date().getTime();
       newHistory.unshift(`Played with ${item.name}`);
+    } else if (item.type === 'grooming') {
+      newStatus.hygiene = Math.min(100, pet.status.hygiene + item.value);
+      newTimestamps.lastGroomed = new Date().getTime();
+      newHistory.unshift(`Groomed with ${item.name}`);
+    } else if (item.type === 'social') {
+      newStatus.social = Math.min(100, pet.status.social + item.value);
+      newTimestamps.lastSocialized = new Date().getTime();
+      newHistory.unshift(`Used ${item.name} to socialize`);
     }
+
+    // Improve mood with positive interactions
+    newStatus.mood = Math.min(100, newStatus.mood + 5);
+
 
     setPet({
       ...pet,
@@ -450,6 +481,7 @@ export default function PetProfilePage() {
                 lastPlayed: new Date().getTime(),
             },
             status: {
+                ...prevPet!.status,
                 mood: 50,
                 hunger: 50,
                 energy: 50,
