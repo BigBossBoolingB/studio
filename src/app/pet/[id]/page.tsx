@@ -289,42 +289,44 @@ export default function PetProfilePage() {
 
   useEffect(() => {
     setPet(getInitialPetData());
-  }, [id]);
+  }, [id, searchParams]);
 
 
   useEffect(() => {
     if (!pet) return;
 
     const interval = setInterval(() => {
-        // Check for runaway status first
-        const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-        if (new Date().getTime() - pet.timestamps.lastPlayed > thirtyDaysInMs) {
-            if (!isRunaway) {
-                setIsRunaway(true);
-                setQuests(prevQuests => {
-                    const runawayQuestExists = prevQuests.some(q => q.id === 'quest_runaway');
-                    if (runawayQuestExists) return prevQuests;
-                    return [
-                        ...prevQuests,
-                        {
-                            id: 'quest_runaway',
-                            title: 'Find Your Pet!',
-                            description: `${pet.name} has run away due to neglect! Find them before it's too late.`,
-                            reward: { xp: 500 },
-                            status: 'active',
-                            icon: Search,
-                        }
-                    ]
-                });
-                toast({
-                    variant: 'destructive',
-                    title: `Oh no! ${pet.name} has run away!`,
-                    description: 'Your pet felt neglected and has left. Complete the new quest to find them!',
-                });
-            }
-            return; // Stop further processing if pet has run away
+      // Check for runaway status first
+      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
+      if (new Date().getTime() - pet.timestamps.lastPlayed > thirtyDaysInMs) {
+        if (!isRunaway) {
+          setIsRunaway(true);
+          setQuests((prevQuests) => {
+            const runawayQuestExists = prevQuests.some(
+              (q) => q.id === 'quest_runaway'
+            );
+            if (runawayQuestExists) return prevQuests;
+            return [
+              ...prevQuests,
+              {
+                id: 'quest_runaway',
+                title: 'Find Your Pet!',
+                description: `${pet.name} has run away due to neglect! Find them before it's too late.`,
+                reward: { xp: 500 },
+                status: 'active',
+                icon: Search,
+              },
+            ];
+          });
+          toast({
+            variant: 'destructive',
+            title: `Oh no! ${pet.name} has run away!`,
+            description:
+              'Your pet felt neglected and has left. Complete the new quest to find them!',
+          });
         }
-
+        return; // Stop further processing if pet has run away
+      }
 
       setPet((prevPet) => {
         if (!prevPet) return null;
@@ -334,62 +336,72 @@ export default function PetProfilePage() {
         const timeSinceGroomed = now - prevPet.timestamps.lastGroomed;
         const timeSinceSocialized = now - prevPet.timestamps.lastSocialized;
 
-        const hungerDecay = (timeSinceFed * (1 / (60 * 60 * 1000))); // 1/hr
-        const energyDecay = (timeSincePlayed * (1 / (2 * 60 * 60 * 1000))); // 1/2hr
-        const happinessDecay = (timeSincePlayed * (1 / (3 * 60 * 60 * 1000))); // 1/3hr
-        const hygieneDecay = (timeSinceGroomed * (1 / (8 * 60 * 60 * 1000))); // 1/8hr
-        const socialDecay = (timeSinceSocialized * (1 / (6 * 60 * 60 * 1000))); // 1/6hr
+        const hungerDecay = timeSinceFed * (1 / (60 * 60 * 1000)); // 1/hr
+        const energyDecay = timeSincePlayed * (1 / (2 * 60 * 60 * 1000)); // 1/2hr
+        const happinessDecay = timeSincePlayed * (1 / (3 * 60 * 60 * 1000)); // 1/3hr
+        const hygieneDecay = timeSinceGroomed * (1 / (8 * 60 * 60 * 1000)); // 1/8hr
+        const socialDecay = timeSinceSocialized * (1 / (6 * 60 * 60 * 1000)); // 1/6hr
 
         const newHunger = Math.max(0, prevPet.status.hunger - hungerDecay);
         const newEnergy = Math.max(0, prevPet.status.energy - energyDecay);
-        const newHappiness = Math.max(0, prevPet.status.happiness - happinessDecay);
+        const newHappiness = Math.max(
+          0,
+          prevPet.status.happiness - happinessDecay
+        );
         const newHygiene = Math.max(0, prevPet.status.hygiene - hygieneDecay);
         const newSocial = Math.max(0, prevPet.status.social - socialDecay);
-        
+
         let moodDecay = 0;
         if (newHunger < 25) moodDecay += 1;
         if (newEnergy < 25) moodDecay += 1;
         if (newHappiness < 25) moodDecay += 1;
         if (newHygiene < 25) moodDecay += 0.5;
         if (newSocial < 25) moodDecay += 0.5;
-        
+
         const newMood = Math.max(0, prevPet.status.mood - moodDecay);
 
         const newStatus = {
-            hunger: newHunger,
-            energy: newEnergy,
-            happiness: newHappiness,
-            hygiene: newHygiene,
-            social: newSocial,
-            mood: newMood,
+          hunger: newHunger,
+          energy: newEnergy,
+          happiness: newHappiness,
+          hygiene: newHygiene,
+          social: newSocial,
+          mood: newMood,
         };
-        
+
         // Check for notification trigger
-        if (!notificationCooldown.current && (newStatus.hunger < 30 || newStatus.energy < 40 || newStatus.mood < 50)) {
-            notificationCooldown.current = true;
-            createNotification({
-                name: prevPet.name,
-                species: prevPet.species,
-                status: {
-                    mood: newStatus.mood,
-                    hunger: newStatus.hunger,
-                    energy: newStatus.energy
-                },
-                personalityTraits: prevPet.personalityTraits,
-                interactionHistory: prevPet.interactionHistory.slice(0, 5),
-            }).then(notification => {
-                toast({
-                    title: notification.title,
-                    description: notification.message,
-                });
-            }).catch(error => {
-                console.error("Failed to get notification:", error);
+        if (
+          !notificationCooldown.current &&
+          (newStatus.hunger < 30 ||
+            newStatus.energy < 40 ||
+            newStatus.mood < 50)
+        ) {
+          notificationCooldown.current = true;
+          createNotification({
+            name: prevPet.name,
+            species: prevPet.species,
+            status: {
+              mood: newStatus.mood,
+              hunger: newStatus.hunger,
+              energy: newStatus.energy,
+            },
+            personalityTraits: prevPet.personalityTraits,
+            interactionHistory: prevPet.interactionHistory.slice(0, 5),
+          })
+            .then((notification) => {
+              toast({
+                title: notification.title,
+                description: notification.message,
+              });
+            })
+            .catch((error) => {
+              console.error('Failed to get notification:', error);
             });
 
-            // Set cooldown for 1 minute
-            setTimeout(() => {
-                notificationCooldown.current = false;
-            }, 60000);
+          // Set cooldown for 1 minute
+          setTimeout(() => {
+            notificationCooldown.current = false;
+          }, 60000);
         }
 
         return { ...prevPet, status: newStatus };
@@ -397,7 +409,7 @@ export default function PetProfilePage() {
     }, 5000); // Update every 5 seconds
 
     return () => clearInterval(interval);
-  }, [toast, pet, isRunaway]);
+  }, [pet, isRunaway, toast]);
 
   const handleInteraction = (interactionType: 'food' | 'toy' | 'grooming' | 'social') => {
     if (!pet) return;
@@ -486,6 +498,9 @@ export default function PetProfilePage() {
                 mood: 50,
                 hunger: 50,
                 energy: 50,
+                happiness: 50,
+                hygiene: 50,
+                social: 50,
             },
             interactionHistory: [`Found ${pet.name} and brought them home!`, ...prevPet!.interactionHistory]
         }));
