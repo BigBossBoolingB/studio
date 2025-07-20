@@ -73,9 +73,9 @@ The opponent's critter is:
 - Level: {{{opponent.level}}}
 - Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
 
-1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD, EENR) and the environment, determine who would likely win. The critter with higher effective stats should have an advantage.
+1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD, EENR) and the environment, determine who would likely win. The critter with higher effective stats should have an advantage. A basic attack's damage should be influenced by the attacker's strength.
 2.  **Energy Management**: Each powerful move consumes energy. A critter that runs out of energy will be tired and less effective. Incorporate this into your simulation. A higher intelligence stat might mean more efficient energy use.
-3.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks, and how the environment and energy levels played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
+3.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks (like a 'BattleMove::Attack'), and how the environment and energy levels played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
 4.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
 });
 
