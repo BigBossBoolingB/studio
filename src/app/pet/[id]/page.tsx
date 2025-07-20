@@ -23,7 +23,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users, Store } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -849,7 +849,13 @@ export default function PetProfilePage() {
 
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
-      <header className="mb-6 flex justify-end">
+      <header className="mb-6 flex justify-end gap-4">
+        <Button asChild variant="outline">
+            <Link href="/shop">
+                <Store className="mr-2" />
+                My Shop
+            </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link href="/">
             <Home className="mr-2" />
