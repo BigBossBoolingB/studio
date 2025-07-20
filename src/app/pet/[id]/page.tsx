@@ -38,18 +38,18 @@ import { PetJobsCard } from '@/components/critter/PetJobsCard';
 
 // Mock data for items - in a real app, this would be part of the user's state
 const MOCK_INVENTORY = [
-  { id: 'food_1', name: 'Basic Kibble', type: 'food', value: 15, icon: Bone, xp: 5 },
-  { id: 'toy_1', name: 'Rubber Ball', type: 'toy', value: 20, icon: Gamepad2, xp: 10 },
+  { id: 'food_1', name: 'Basic Kibble', type: 'food' as const, value: 15, icon: Bone, xp: 5 },
+  { id: 'toy_1', name: 'Rubber Ball', type: 'toy' as const, value: 20, icon: Gamepad2, xp: 10 },
   {
     id: 'food_2',
     name: 'Premium Battery Pack',
-    type: 'food',
+    type: 'food' as const,
     value: 30,
     icon: Bone,
     xp: 15,
   },
-  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming', value: 25, icon: HandSoap, xp: 5 },
-  { id: 'social_1', name: 'Social Pass', type: 'social', value: 30, icon: Users, xp: 10 },
+  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, icon: HandSoap, xp: 5 },
+  { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, icon: Users, xp: 10 },
 ];
 
 const MOCK_QUESTS = [
@@ -354,7 +354,6 @@ export default function PetProfilePage() {
     const interval = setInterval(() => {
       const now = new Date().getTime();
       
-      // Check for runaway status first
       const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
       if (now - pet.timestamps.lastPlayed > thirtyDaysInMs) {
           dispatch({ type: 'SET_RUNAWAY', payload: true });
@@ -467,22 +466,18 @@ export default function PetProfilePage() {
     return () => clearInterval(interval);
   }, [pet, state.isRunaway, toast]);
 
-  const handleInteraction = (interactionType: 'food' | 'toy' | 'grooming' | 'social') => {
+  const handleInteraction = (item: InventoryItemType) => {
     if (!pet) return;
-    
-    const hasItem = inventory.some(i => i.type === interactionType);
-    if (!hasItem) {
+
+    // This check is now more for robustness, as the button should be disabled if no item exists.
+    if (!item) {
         toast({
             variant: 'destructive',
-            title: `No ${interactionType} items!`,
-            description: `You don't have any ${interactionType} items in your inventory.`,
+            title: 'No item available!',
+            description: `You don't have an item of this type to use.`,
         });
         return;
     }
-
-    // Find the best item of the type (highest value)
-    const item = inventory.filter(i => i.type === interactionType).sort((a, b) => b.value - a.value)[0];
-    if (!item) return; // Should not happen due to check above, but as a safeguard.
 
     let newStatus = { ...pet.status };
     let newHistory = [...pet.interactionHistory];
@@ -495,28 +490,32 @@ export default function PetProfilePage() {
         newHistory.unshift(`Leveled up to level ${newLevel}!`);
     }
 
-    if (item.type === 'food') {
-      newStatus.hunger = Math.min(100, pet.status.hunger + item.value);
-      newTimestamps.lastFed = new Date().getTime();
-      newHistory.unshift(`Fed ${item.name}`);
-    } else if (item.type === 'toy') {
-      newStatus.happiness = Math.min(100, pet.status.happiness + item.value);
-      newStatus.energy = Math.max(0, pet.status.energy - 10); // Playing costs a little energy
-      newTimestamps.lastPlayed = new Date().getTime();
-      newHistory.unshift(`Played with ${item.name}`);
-    } else if (item.type === 'grooming') {
-      newStatus.hygiene = Math.min(100, pet.status.hygiene + item.value);
-      newTimestamps.lastGroomed = new Date().getTime();
-      newHistory.unshift(`Groomed with ${item.name}`);
-    } else if (item.type === 'social') {
-      newStatus.social = Math.min(100, pet.status.social + item.value);
-      newTimestamps.lastSocialized = new Date().getTime();
-      newHistory.unshift(`Used ${item.name} to socialize`);
+    switch (item.type) {
+        case 'food':
+            newStatus.hunger = Math.min(100, pet.status.hunger + item.value);
+            newTimestamps.lastFed = new Date().getTime();
+            newHistory.unshift(`Fed ${item.name}`);
+            break;
+        case 'toy':
+            newStatus.happiness = Math.min(100, pet.status.happiness + item.value);
+            newStatus.energy = Math.max(0, pet.status.energy - 10); // Playing costs a little energy
+            newTimestamps.lastPlayed = new Date().getTime();
+            newHistory.unshift(`Played with ${item.name}`);
+            break;
+        case 'grooming':
+            newStatus.hygiene = Math.min(100, pet.status.hygiene + item.value);
+            newTimestamps.lastGroomed = new Date().getTime();
+            newHistory.unshift(`Groomed with ${item.name}`);
+            break;
+        case 'social':
+            newStatus.social = Math.min(100, pet.status.social + item.value);
+            newTimestamps.lastSocialized = new Date().getTime();
+            newHistory.unshift(`Used ${item.name} to socialize`);
+            break;
     }
 
     // Improve mood with positive interactions
     newStatus.mood = Math.min(100, newStatus.mood + 5);
-
 
     setPet({
       ...pet,
@@ -527,13 +526,16 @@ export default function PetProfilePage() {
       timestamps: newTimestamps,
     });
 
-    // Remove one instance of the used item
-    const itemIndex = inventory.findIndex(i => i.id === item.id);
-    if (itemIndex > -1) {
-        const newInventory = [...inventory];
-        newInventory.splice(itemIndex, 1);
-        setInventory(newInventory);
-    }
+    // Remove one instance of the used item from inventory
+    setInventory(prevInventory => {
+        const itemIndex = prevInventory.findIndex(i => i.id === item.id);
+        if (itemIndex > -1) {
+            const newInventory = [...prevInventory];
+            newInventory.splice(itemIndex, 1);
+            return newInventory;
+        }
+        return prevInventory;
+    });
   };
   
   const handleCompleteQuest = (questId: string) => {

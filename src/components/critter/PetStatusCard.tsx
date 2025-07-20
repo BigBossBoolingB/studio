@@ -17,7 +17,7 @@ import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
 interface PetStatusCardProps {
   status: PetType['status'];
   inventory: InventoryItemType[];
-  onInteract: (interactionType: 'food' | 'toy' | 'grooming' | 'social') => void;
+  onInteract: (item: InventoryItemType) => void;
 }
 
 export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardProps) {
@@ -27,10 +27,16 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
     return "bg-red-500";
   }
 
-  const hasFood = inventory.some(item => item.type === 'food');
-  const hasToy = inventory.some(item => item.type === 'toy');
-  const hasGrooming = inventory.some(item => item.type === 'grooming');
-  const hasSocial = inventory.some(item => item.type === 'social');
+  const findBestItem = (type: 'food' | 'toy' | 'grooming' | 'social'): InventoryItemType | undefined => {
+    const items = inventory.filter(item => item.type === type);
+    if (items.length === 0) return undefined;
+    return items.sort((a, b) => b.value - a.value)[0];
+  };
+
+  const foodItem = findBestItem('food');
+  const toyItem = findBestItem('toy');
+  const groomingItem = findBestItem('grooming');
+  const socialItem = findBestItem('social');
 
   return (
     <Card>
@@ -83,19 +89,19 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
         </div>
       </CardContent>
       <CardFooter className="grid grid-cols-2 gap-2">
-          <Button onClick={() => onInteract('food')} disabled={!hasFood} size="sm">
+          <Button onClick={() => foodItem && onInteract(foodItem)} disabled={!foodItem} size="sm">
             <Utensils className="mr-2 h-4 w-4"/>
             Feed
           </Button>
-          <Button onClick={() => onInteract('toy')} disabled={!hasToy} size="sm">
+          <Button onClick={() => toyItem && onInteract(toyItem)} disabled={!toyItem} size="sm">
             <Sparkles className="mr-2 h-4 w-4"/>
             Play
           </Button>
-          <Button onClick={() => onInteract('grooming')} disabled={!hasGrooming} size="sm">
+          <Button onClick={() => groomingItem && onInteract(groomingItem)} disabled={!groomingItem} size="sm">
             <HandSoap className="mr-2 h-4 w-4"/>
             Groom
           </Button>
-          <Button onClick={() => onInteract('social')} disabled={!hasSocial} size="sm">
+          <Button onClick={() => socialItem && onInteract(socialItem)} disabled={!socialItem} size="sm">
             <Users className="mr-2 h-4 w-4"/>
             Socialize
           </Button>
