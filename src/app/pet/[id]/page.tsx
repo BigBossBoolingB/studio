@@ -115,7 +115,7 @@ const MOCK_PET_DATA = {
   image: 'https://placehold.co/400x400.png',
   level: 5,
   xp: 65,
-  bits: 250, // PetCoin
+  ptcn: 250, // PetCoin
   attributes: {
     strength: 12,
     agility: 15,
@@ -320,7 +320,7 @@ export default function PetProfilePage() {
       elementalAffinity: element,
       level: 1,
       xp: 0,
-      bits: 100,
+      ptcn: 100,
       attributes: { // Give new pets some random stats
         strength: Math.floor(Math.random() * 5) + 1,
         agility: Math.floor(Math.random() * 5) + 1,
@@ -491,8 +491,11 @@ export default function PetProfilePage() {
     let newLevel = pet.level;
     let newTimestamps = { ...pet.timestamps };
     
-    if (newXp >= 100) {
+    let xpGainedFromLevelUp = 0;
+    while (newXp >= 100) {
         newLevel += 1;
+        newXp -= 100;
+        xpGainedFromLevelUp += 100; // Keep track of XP used for level up
         newHistory.unshift(`Leveled up to level ${newLevel}!`);
     }
 
@@ -850,7 +853,7 @@ export default function PetProfilePage() {
         setPet(prev => {
             if (!prev) return null;
             
-            const newBits = prev.bits + result.bitsEarned;
+            const newPTCN = prev.ptcn + result.bitsEarned;
             let newXp = prev.xp + result.xpEarned;
             let newLevel = prev.level;
             
@@ -865,7 +868,7 @@ export default function PetProfilePage() {
 
             return {
                 ...prev,
-                bits: newBits,
+                ptcn: newPTCN,
                 xp: newXp,
                 level: newLevel,
                 interactionHistory: history,

@@ -19,6 +19,7 @@ const adoptablePets = [
     id: '101',
     name: 'Mossling',
     species: 'Rock Frog',
+    element: 'Nature',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'rock frog',
     description: 'A quiet and gentle soul who loves basking in the sun.',
@@ -27,6 +28,7 @@ const adoptablePets = [
     id: '102',
     name: 'Cinder',
     species: 'Flame Squirrel',
+    element: 'Fire',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'fire squirrel',
     description: 'Energetic and a bit mischievous, Cinder loves adventure.',
@@ -35,6 +37,7 @@ const adoptablePets = [
     id: '103',
     name: 'Nimbus',
     species: 'Cloud Cat',
+    element: 'Light',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'cloud cat',
     description: 'A fluffy daydreamer who enjoys long naps and gentle pets.',
@@ -43,6 +46,7 @@ const adoptablePets = [
     id: '104',
     name: 'Bolt',
     species: 'Electric Eel',
+    element: 'Water',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'electric eel',
     description: 'Loves to swim and is full of shocking surprises.',
@@ -51,6 +55,7 @@ const adoptablePets = [
     id: '105',
     name: 'Petal',
     species: 'Flower Sprite',
+    element: 'Nature',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'flower fairy',
     description: 'A tiny sprite that smells like fresh flowers after rain.',
@@ -59,6 +64,7 @@ const adoptablePets = [
     id: '106',
     name: 'Geary',
     species: 'Clockwork Mouse',
+    element: 'Tech',
     image: 'https://placehold.co/400x400.png',
     dataAiHint: 'robot mouse',
     description: 'A meticulous and clever friend who is always on time.',
@@ -105,7 +111,7 @@ export default function AdoptPetPage() {
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">
-                <Link href={`/pet/${pet.id}?name=${pet.name}&species=${pet.species}`}>Adopt {pet.name}</Link>
+                <Link href={`/pet/${pet.id}?name=${pet.name}&species=${pet.species}&element=${pet.element}`}>Adopt {pet.name}</Link>
               </Button>
             </CardFooter>
           </Card>

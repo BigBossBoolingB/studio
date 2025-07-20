@@ -30,7 +30,7 @@ export function PetInfoCard({ pet }: PetInfoCardProps) {
               </CardDescription>
             </div>
             <div className="text-right">
-                <div className="font-bold text-lg text-primary">{pet.bits} PTCN</div>
+                <div className="font-bold text-lg text-primary">{pet.ptcn} PTCN</div>
                 <div className="text-xs text-muted-foreground">Balance</div>
             </div>
         </div>
