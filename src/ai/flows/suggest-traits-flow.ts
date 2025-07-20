@@ -1,6 +1,6 @@
 'use server';
 /**
- * @fileOverview An AI flow to suggest personality traits for a CritterCraft pet.
+ * @fileOverview An AI flow to suggest personality traits for a CritterCraft pet based on its detailed history.
  *
  * - suggestTraits - A function that suggests new personality traits based on pet history.
  * - SuggestTraitsInput - The input type for the suggestTraits function.
@@ -18,8 +18,16 @@ const SuggestTraitsInputSchema = z.object({
   interactionHistory: z
     .array(z.string())
     .describe(
-      'A log of recent interactions the owner has had with the pet.'
+      'A log of general interactions the owner has had with the pet (e.g., feeding, playing, chatting).'
     ),
+  battleHistory: z
+    .array(z.string())
+    .describe(
+      'A log of the pet\'s battle experiences (e.g., wins, losses, specific opponents).'
+    ),
+  questHistory: z
+    .array(z.string())
+    .describe('A log of the quests the pet has completed.'),
 });
 export type SuggestTraitsInput = z.infer<typeof SuggestTraitsInputSchema>;
 
@@ -55,12 +63,40 @@ const prompt = ai.definePrompt({
 
 The pet's species is: {{{species}}}.
 Its current personality traits are: {{#each currentTraits}}'{{this}}' {{/each}}.
-Its recent interaction history is:
+
+Analyze the following historical data to identify patterns and suggest 2-3 new personality traits. Provide a concise reason for each suggestion based on specific history. Do not suggest traits the pet already has.
+
+**Battle History:**
+{{#if battleHistory}}
+{{#each battleHistory}}
+- {{{this}}}
+{{/each}}
+{{else}}
+No battles recorded.
+{{/if}}
+
+**Quest History:**
+{{#if questHistory}}
+{{#each questHistory}}
+- {{{this}}}
+{{/each}}
+{{else}}
+No quests completed.
+{{/if}}
+
+**General Interaction History:**
+{{#if interactionHistory}}
 {{#each interactionHistory}}
 - {{{this}}}
 {{/each}}
+{{else}}
+No general interactions recorded.
+{{/if}}
 
-Based on this information, suggest 2 or 3 new personality traits. The traits should be a single descriptive word (e.g., "Brave", "Curious", "Picky", "Energetic"). For each suggestion, provide a concise reason based on the pet's interaction history. Do not suggest traits the pet already has.
+Example Analysis:
+- If Battle History shows many wins against tough opponents, suggest 'Brave' or 'Competitive'.
+- If Quest History includes many exploration quests, suggest 'Adventurous'.
+- If Interaction History shows the user only feeds it premium food, suggest 'Picky'.
 `,
 });
 

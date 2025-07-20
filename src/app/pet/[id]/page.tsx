@@ -477,10 +477,17 @@ export default function PetProfilePage() {
     setIsLoading(true);
     setSuggestions(null);
     try {
+      // Simulate categorizing history for the AI
+      const battleHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('battle') || h.toLowerCase().includes('defeated'));
+      const questHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('quest'));
+      const generalHistory = pet.interactionHistory.filter(h => !battleHistory.includes(h) && !questHistory.includes(h));
+
       const result = await suggestTraits({
         species: pet.species,
         currentTraits: pet.personalityTraits,
-        interactionHistory: pet.interactionHistory.slice(0, 10), // Send recent history
+        interactionHistory: generalHistory.slice(0, 10), // Send recent history
+        battleHistory: battleHistory.slice(0, 10),
+        questHistory: questHistory.slice(0, 10),
       });
       setSuggestions(result);
     } catch (error) {
@@ -852,6 +859,7 @@ export default function PetProfilePage() {
             suggestions={suggestions}
             onGetSuggestions={handleGetSuggestions}
             onAcceptTrait={handleAcceptTrait}
+            pet={pet}
           />
           <PetHistoryCard history={pet.interactionHistory} />
         </div>

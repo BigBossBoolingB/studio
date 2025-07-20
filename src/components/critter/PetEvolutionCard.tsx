@@ -11,12 +11,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader, Sparkles, ChevronRight } from 'lucide-react';
 import { SuggestTraitsOutput } from '@/ai/flows/suggest-traits-flow';
+import { PetType } from '@/app/pet/[id]/page';
 
 interface PetEvolutionCardProps {
   isLoading: boolean;
   suggestions: SuggestTraitsOutput | null;
   onGetSuggestions: () => void;
   onAcceptTrait: (trait: string) => void;
+  pet: PetType; // Pass the whole pet object
 }
 
 export function PetEvolutionCard({
@@ -24,6 +26,7 @@ export function PetEvolutionCard({
   suggestions,
   onGetSuggestions,
   onAcceptTrait,
+  pet
 }: PetEvolutionCardProps) {
   return (
     <Card>
