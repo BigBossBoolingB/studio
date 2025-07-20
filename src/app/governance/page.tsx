@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Home, Landmark, Users, Vote, ExternalLink, ThumbsUp } from 'lucide-react';
+import { Home, Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket } from 'lucide-react';
 import Link from 'next/link';
 
 // Mock Data based on the conceptual outline
@@ -71,54 +71,53 @@ export default function GovernancePage() {
         </Button>
       </header>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Democracy Module Column */}
-        <div className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <div className="lg:col-span-2">
           <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Vote className="text-primary" />
-                Public Referenda
-              </CardTitle>
-              <CardDescription>
-                Vote on proposals submitted by the community. Your vote matters!
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-                {MOCK_REFERENDA.map(ref => (
-                    <div key={ref.id} className="border p-4 rounded-lg space-y-3">
-                        <div className="flex justify-between items-start">
-                            <h3 className="font-bold text-lg">{ref.title}</h3>
-                            <Badge variant={ref.status === 'active' ? 'default' : 'secondary'}>{ref.status}</Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground">Proposed by: {ref.proposer}</p>
-                        <div className="space-y-1">
-                            <div className="flex justify-between text-sm font-medium">
-                                <span>Yes: {ref.tally.yes.toLocaleString()} BITS</span>
-                                <span>No: {ref.tally.no.toLocaleString()} BITS</span>
-                            </div>
-                            <Progress value={(ref.tally.yes / (ref.tally.yes + ref.tally.no)) * 100} />
-                            <p className="text-xs text-muted-foreground text-right">Turnout: {ref.tally.turnout}%</p>
-                        </div>
-                         <div className="flex items-center justify-between pt-2">
-                           <p className="text-sm text-muted-foreground">Voting ends {ref.endTime}</p>
-                            {ref.status === 'active' && (
-                                <div className="flex gap-2">
-                                     <Button variant="outline" size="sm">Vote NO</Button>
-                                     <Button size="sm">Vote YES</Button>
-                                </div>
-                            )}
-                         </div>
-                    </div>
-                ))}
-            </CardContent>
-             <CardFooter className="border-t pt-4">
-                <Button variant="secondary" disabled>Submit New Proposal (Conceptual)</Button>
-             </CardFooter>
-          </Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Vote className="text-primary" />
+                  Public Referenda
+                </CardTitle>
+                <CardDescription>
+                  Vote on proposals submitted by the community. Your vote matters!
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                  {MOCK_REFERENDA.map(ref => (
+                      <div key={ref.id} className="border p-4 rounded-lg space-y-3">
+                          <div className="flex justify-between items-start">
+                              <h3 className="font-bold text-lg">{ref.title}</h3>
+                              <Badge variant={ref.status === 'active' ? 'default' : 'secondary'}>{ref.status}</Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">Proposed by: {ref.proposer}</p>
+                          <div className="space-y-1">
+                              <div className="flex justify-between text-sm font-medium">
+                                  <span>Yes: {ref.tally.yes.toLocaleString()} BITS</span>
+                                  <span>No: {ref.tally.no.toLocaleString()} BITS</span>
+                              </div>
+                              <Progress value={(ref.tally.yes / (ref.tally.yes + ref.tally.no)) * 100} />
+                              <p className="text-xs text-muted-foreground text-right">Turnout: {ref.tally.turnout}%</p>
+                          </div>
+                          <div className="flex items-center justify-between pt-2">
+                            <p className="text-sm text-muted-foreground">Voting ends {ref.endTime}</p>
+                              {ref.status === 'active' && (
+                                  <div className="flex gap-2">
+                                      <Button variant="outline" size="sm">Vote NO</Button>
+                                      <Button size="sm">Vote YES</Button>
+                                  </div>
+                              )}
+                          </div>
+                      </div>
+                  ))}
+              </CardContent>
+              <CardFooter className="border-t pt-4">
+                  <Button variant="secondary" disabled>Submit New Proposal (Conceptual)</Button>
+              </CardFooter>
+            </Card>
         </div>
 
-        {/* Council and Treasury Column */}
         <div className="space-y-6">
           <Card>
             <CardHeader>
@@ -142,7 +141,35 @@ export default function GovernancePage() {
                 </Button>
             </CardFooter>
           </Card>
+          
+          <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Rocket className="text-primary" />
+                  Parachain Crowdloan
+                </CardTitle>
+                <CardDescription>Help CritterChain secure a spot on the main network!</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  By contributing BITS to the crowdloan, you help the project lease a parachain slot, enabling better performance and interoperability.
+                </p>
+                <div className="space-y-2">
+                  <Progress value={45} />
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>450,000 / 1,000,000 BITS</span>
+                    <span>45%</span>
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter>
+                <Button className="w-full" disabled>Contribute BITS</Button>
+              </CardFooter>
+          </Card>
 
+        </div>
+
+        <div className="space-y-6">
            <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
