@@ -59,7 +59,7 @@ const MOCK_QUESTS = [
         title: 'Neighborhood Watch',
         description: 'Patrol the perimeter to keep the area safe.',
         reward: { xp: 50 },
-        status: 'active',
+        status: 'active' as 'active' | 'completed',
         icon: Medal,
     },
     {
@@ -67,7 +67,7 @@ const MOCK_QUESTS = [
         title: 'Drone Menace',
         description: 'A rogue drone is causing trouble. Take it down!',
         reward: { xp: 75 },
-        status: 'active',
+        status: 'active' as 'active' | 'completed',
         icon: Medal,
     }
 ]
