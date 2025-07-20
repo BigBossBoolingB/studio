@@ -10,8 +10,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Home, Settings, ListPlus, Package } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Home, Edit, ListPlus, Package, Check } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
 
 // Mock Data for a user's shop
 const MOCK_SHOP_DATA = {
@@ -35,16 +39,40 @@ const MOCK_SHOP_DATA = {
 };
 
 export default function ShopPage() {
+  const [shopName, setShopName] = useState(MOCK_SHOP_DATA.name);
+  const [shopDescription, setShopDescription] = useState(MOCK_SHOP_DATA.description);
+  const [isEditing, setIsEditing] = useState(false);
+
+  const handleSaveChanges = () => {
+    // In a real app, this would submit to the blockchain
+    setIsEditing(false);
+  };
+
+
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
-      <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+      <header className="mb-8 flex flex-col sm:flex-row justify-between items-start gap-4">
         <div>
-          <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
-            {MOCK_SHOP_DATA.name}
-          </h1>
-          <p className="mt-2 text-muted-foreground md:text-xl">
-            {MOCK_SHOP_DATA.description}
-          </p>
+           {isEditing ? (
+              <div className="space-y-2">
+                <Label htmlFor="shopName">Shop Name</Label>
+                <Input id="shopName" value={shopName} onChange={(e) => setShopName(e.target.value)} className="text-4xl font-bold p-6 h-auto" />
+              </div>
+            ) : (
+              <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
+                {shopName}
+              </h1>
+            )}
+             {isEditing ? (
+              <div className="space-y-2 mt-4">
+                <Label htmlFor="shopDescription">Shop Description</Label>
+                <Textarea id="shopDescription" value={shopDescription} onChange={(e) => setShopDescription(e.target.value)} />
+              </div>
+            ) : (
+              <p className="mt-2 text-muted-foreground md:text-xl">
+                {shopDescription}
+              </p>
+            )}
         </div>
         <div className="flex gap-2">
             <Button asChild variant="outline">
@@ -53,10 +81,17 @@ export default function ShopPage() {
                     Back to Home
                 </Link>
             </Button>
-            <Button variant="secondary" disabled>
-                <Settings className="mr-2"/>
-                Shop Settings
-            </Button>
+            {isEditing ? (
+                <Button onClick={handleSaveChanges}>
+                    <Check className="mr-2"/>
+                    Save Changes
+                </Button>
+            ) : (
+                <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                    <Edit className="mr-2"/>
+                    Edit Shop
+                </Button>
+            )}
         </div>
       </header>
 
