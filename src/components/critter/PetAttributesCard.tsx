@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { BrainCircuit, Dumbbell, HeartPulse, Zap } from 'lucide-react';
+import { BrainCircuit, Dumbbell, HeartPulse, Zap, Smile } from 'lucide-react';
 import { PetType } from '@/app/pet/[id]/page';
 
 interface PetAttributesCardProps {
@@ -44,6 +44,11 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
           <HeartPulse className="text-accent" />
           <span className="font-semibold">Vitality:</span>
           <span>{attributes.vitality}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Smile className="text-accent" />
+          <span className="font-semibold">Charisma:</span>
+          <span>{attributes.charisma}</span>
         </div>
       </CardContent>
     </Card>

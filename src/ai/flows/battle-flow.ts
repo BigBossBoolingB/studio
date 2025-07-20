@@ -19,6 +19,7 @@ const CritterSchema = z.object({
     agility: z.number().describe("The critter's agility."),
     intelligence: z.number().describe("The critter's intelligence."),
     vitality: z.number().describe("The critter's vitality."),
+    charisma: z.number().describe("The critter's charisma."),
   }),
   personalityTraits: z.array(z.string()).describe("The critter's personality traits."),
 });
@@ -66,14 +67,14 @@ The player's critter is:
 - Name: {{{player.name}}}
 - Species: {{{player.species}}}
 - Level: {{{player.level}}}
-- Stats: Str: {{{player.attributes.strength}}}, Agi: {{{player.attributes.agility}}}, Int: {{{player.attributes.intelligence}}}, Vit: {{{player.attributes.vitality}}}
+- Stats: Str: {{{player.attributes.strength}}}, Agi: {{{player.attributes.agility}}}, Int: {{{player.attributes.intelligence}}}, Vit: {{{player.attributes.vitality}}}, Cha: {{{player.attributes.charisma}}}
 - Personality: {{#each player.personalityTraits}}'{{this}}' {{/each}}
 
 The opponent's critter is:
 - Name: {{{opponent.name}}}
 - Species: {{{opponent.species}}}
 - Level: {{{opponent.level}}}
-- Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
+- Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}, Cha: {{{opponent.attributes.charisma}}}
 - Personality: {{#each opponent.personalityTraits}}'{{this}}' {{/each}}
 
 1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD, EENR), personality traits, and the environment, determine who would likely win. The critter with higher effective stats should have an advantage. A basic attack's damage should be influenced by the attacker's strength.

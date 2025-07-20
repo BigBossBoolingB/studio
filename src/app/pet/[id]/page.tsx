@@ -23,7 +23,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, Smile } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -82,7 +82,7 @@ const MOCK_JOBS = [
         id: 'job_2',
         title: 'Bioluminescent Guide',
         description: 'Guide travelers through the dark Flooded Caverns.',
-        requiredAttribute: 'intelligence' as const,
+        requiredAttribute: 'charisma' as const,
         baseReward: 75,
     },
     {
@@ -119,6 +119,7 @@ const MOCK_PET_DATA = {
     agility: 15,
     intelligence: 18,
     vitality: 14,
+    charisma: 16,
   },
   elementalAffinity: 'Tech',
   status: {
@@ -130,7 +131,7 @@ const MOCK_PET_DATA = {
     lastFed: new Date().getTime(),
     lastPlayed: new Date().getTime(),
   },
-  personalityTraits: ['Loyal', 'Curious'],
+  personalityTraits: ['Loyal', 'Curious', 'Brave', 'Aggressive', 'Sturdy'],
   interactionHistory: [
     'Played with Laser Pointer',
     'Fed Premium Battery Pack',
@@ -155,7 +156,7 @@ const MOCK_OPPONENTS = [
         name: 'Rogue Drone',
         species: 'Security Bot',
         level: 3,
-        attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 5 },
+        attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 5, charisma: 2 },
         personalityTraits: ['Aggressive'],
         reward: { xp: 25 },
         image: 'https://placehold.co/100x100.png',
@@ -166,7 +167,7 @@ const MOCK_OPPONENTS = [
         name: 'Byte',
         species: 'PixelCat',
         level: 5,
-        attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12 },
+        attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12, charisma: 14 },
         personalityTraits: ['Timid'],
         reward: { xp: 50 },
         image: 'https://placehold.co/100x100.png',
@@ -177,7 +178,7 @@ const MOCK_OPPONENTS = [
         name: 'Goliath',
         species: 'Rock Golem',
         level: 8,
-        attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20 },
+        attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20, charisma: 5 },
         personalityTraits: ['Sturdy'],
         reward: { xp: 100 },
         image: 'https://placehold.co/100x100.png',
@@ -236,6 +237,7 @@ export default function PetProfilePage() {
         agility: Math.floor(Math.random() * 5) + 1,
         intelligence: Math.floor(Math.random() * 5) + 1,
         vitality: Math.floor(Math.random() * 5) + 1,
+        charisma: Math.floor(Math.random() * 5) + 1,
       },
       status: { mood: 100, hunger: 100, energy: 100 },
       timestamps: { lastFed: new Date().getTime(), lastPlayed: new Date().getTime() },
@@ -402,7 +404,6 @@ export default function PetProfilePage() {
     
     if (newXp >= 100) {
         newLevel += 1;
-        newXp -= 100;
         newHistory.unshift(`Leveled up to level ${newLevel}!`);
     }
 
@@ -879,5 +880,3 @@ export default function PetProfilePage() {
     </main>
   );
 }
-
-    
