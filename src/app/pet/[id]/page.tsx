@@ -114,7 +114,7 @@ const MOCK_PET_DATA = {
   image: 'https://placehold.co/400x400.png',
   level: 5,
   xp: 65,
-  bits: 250, // Blockchain Integrated Tokens
+  bits: 250, // PetCoin
   attributes: {
     strength: 12,
     agility: 15,
@@ -847,7 +847,7 @@ export default function PetProfilePage() {
             let newLevel = prev.level;
             
             const history = [...prev.interactionHistory];
-            history.unshift(`Completed job '${state.selectedJob?.title}', earning ${result.bitsEarned} BITS and ${result.xpEarned} XP. Log: ${result.jobLog}`);
+            history.unshift(`Completed job '${state.selectedJob?.title}', earning ${result.bitsEarned} PTCN and ${result.xpEarned} XP. Log: ${result.jobLog}`);
 
             while (newXp >= 100) {
                 newLevel += 1;

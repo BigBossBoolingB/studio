@@ -46,8 +46,8 @@ const MOCK_COUNCIL_MEMBERS = [
 ]
 
 const MOCK_TREASURY_PROPOSALS = [
-    { id: 12, purpose: 'Fund development of pallet-guilds', amount: '50,000 BITS', status: 'Under Council Consideration' },
-    { id: 11, purpose: 'Q3 Marketing Budget', amount: '25,000 BITS', status: 'Approved, Pending Payout' },
+    { id: 12, purpose: 'Fund development of pallet-guilds', amount: '50,000 PTCN', status: 'Under Council Consideration' },
+    { id: 11, purpose: 'Q3 Marketing Budget', amount: '25,000 PTCN', status: 'Approved, Pending Payout' },
 ]
 
 
@@ -94,8 +94,8 @@ export default function GovernancePage() {
                           <p className="text-sm text-muted-foreground">Proposed by: {ref.proposer}</p>
                           <div className="space-y-1">
                               <div className="flex justify-between text-sm font-medium">
-                                  <span>Yes: {ref.tally.yes.toLocaleString()} BITS</span>
-                                  <span>No: {ref.tally.no.toLocaleString()} BITS</span>
+                                  <span>Yes: {ref.tally.yes.toLocaleString()} PTCN</span>
+                                  <span>No: {ref.tally.no.toLocaleString()} PTCN</span>
                               </div>
                               <Progress value={(ref.tally.yes / (ref.tally.yes + ref.tally.no)) * 100} />
                               <p className="text-xs text-muted-foreground text-right">Turnout: {ref.tally.turnout}%</p>
@@ -152,18 +152,18 @@ export default function GovernancePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                  By contributing BITS to the crowdloan, you help the project lease a parachain slot, enabling better performance and interoperability.
+                  By contributing PTCN to the crowdloan, you help the project lease a parachain slot, enabling better performance and interoperability.
                 </p>
                 <div className="space-y-2">
                   <Progress value={45} />
                   <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>450,000 / 1,000,000 BITS</span>
+                    <span>450,000 / 1,000,000 PTCN</span>
                     <span>45%</span>
                   </div>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button className="w-full" disabled>Contribute BITS</Button>
+                <Button className="w-full" disabled>Contribute PTCN</Button>
               </CardFooter>
           </Card>
 
@@ -181,7 +181,7 @@ export default function GovernancePage() {
             <CardContent className="space-y-4">
                 <div className="text-center p-4 bg-secondary rounded-lg">
                     <p className="text-sm text-secondary-foreground">Current Balance</p>
-                    <p className="text-3xl font-bold">1,234,567 BITS</p>
+                    <p className="text-3xl font-bold">1,234,567 PTCN</p>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2">Spending Proposals</h4>

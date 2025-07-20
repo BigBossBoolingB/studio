@@ -42,7 +42,7 @@ export function PetJobsCard({
           Available Jobs
         </CardTitle>
         <CardDescription>
-          Put your pet to work to earn BITS and XP. Better stats lead to better rewards.
+          Put your pet to work to earn PTCN and XP. Better stats lead to better rewards.
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[200px] flex flex-col items-center justify-center">
@@ -59,7 +59,7 @@ export function PetJobsCard({
             <div className="text-base text-muted-foreground bg-secondary/50 p-4 rounded-md">
               <p>{jobResult.jobLog}</p>
               <p className="font-bold text-foreground mt-2">
-                Earned: {jobResult.bitsEarned} BITS & {jobResult.xpEarned} XP
+                Earned: {jobResult.bitsEarned} PTCN & {jobResult.xpEarned} XP
               </p>
             </div>
           </div>
@@ -83,7 +83,7 @@ export function PetJobsCard({
                     Requires: {job.requiredAttribute}
                   </p>
                   <p className="text-sm text-primary font-semibold mt-1">
-                    ~{job.baseReward} BITS
+                    ~{job.baseReward} PTCN
                   </p>
                 </div>
               ))}

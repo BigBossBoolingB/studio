@@ -22,13 +22,13 @@ const MOCK_SHOP_DATA = {
     {
       id: 'listing_1',
       itemName: 'Brave RoboDog NFT',
-      price: '1500 BITS',
+      price: '1500 PTCN',
       type: 'Pet NFT',
     },
     {
       id: 'listing_2',
       itemName: 'Premium Battery Pack',
-      price: '50 BITS',
+      price: '50 PTCN',
       type: 'Item',
     },
   ],
@@ -113,7 +113,7 @@ export default function ShopPage() {
                     </div>
                      <div className="flex justify-between">
                         <span className="text-muted-foreground">Total Revenue:</span>
-                        <span className="font-bold">0 BITS</span>
+                        <span className="font-bold">0 PTCN</span>
                     </div>
                      <div className="flex justify-between">
                         <span className="text-muted-foreground">Reputation:</span>

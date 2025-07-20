@@ -17,7 +17,7 @@ const JobSchema = z.object({
   requiredAttribute: z
     .enum(['strength', 'agility', 'intelligence', 'vitality', 'charisma'])
     .describe('The primary attribute required for this job.'),
-  baseReward: z.number().describe('The base BITS reward for the job.'),
+  baseReward: z.number().describe('The base PTCN reward for the job.'),
 });
 
 const PerformJobInputSchema = z.object({
@@ -43,7 +43,7 @@ const PerformJobOutputSchema = z.object({
     ),
   bitsEarned: z
     .number()
-    .describe('The total amount of BITS earned from the job.'),
+    .describe('The total amount of PTCN earned from the job.'),
   xpEarned: z.number().describe('The amount of XP earned from the job.'),
 });
 export type PerformJobOutput = z.infer<typeof PerformJobOutputSchema>;
@@ -69,17 +69,17 @@ Description: {{{job.description}}}
 It primarily requires the '{{{job.requiredAttribute}}}' attribute.
 
 1.  **Calculate Earnings**:
-    *   The base reward is {{{job.baseReward}}} BITS.
+    *   The base reward is {{{job.baseReward}}} PTCN.
     *   The pet's relevant skill is its value in the '{{{job.requiredAttribute}}}' attribute.
-    *   Add a bonus to BITS earned based on the skill level. A skill of 10 should give a 25% bonus, a skill of 20 should give a 75% bonus. Calculate a bonus percentage between this range.
-    *   The pet also earns XP, equal to half of the base BITS reward.
+    *   Add a bonus to PTCN earned based on the skill level. A skill of 10 should give a 25% bonus, a skill of 20 should give a 75% bonus. Calculate a bonus percentage between this range.
+    *   The pet also earns XP, equal to half of the base PTCN reward.
 
 2.  **Write Job Log**:
     *   Write a short, 1-2 sentence narrative of the pet at work.
     *   The narrative should be creative and incorporate the pet's species and personality. For example, a 'Curious' pet might get distracted but find something valuable, while a 'Loyal' pet works diligently.
     *   The success described in the narrative should reflect how high the pet's required attribute is. A high-stat pet should be described as performing exceptionally well.
 
-Generate the job log, the total BITS earned (base + bonus), and the XP earned.`,
+Generate the job log, the total PTCN earned (base + bonus), and the XP earned.`,
 });
 
 const performJobFlow = ai.defineFlow(
