@@ -826,7 +826,7 @@ export default function PetProfilePage() {
         setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory });
         toast({
             title: "Victory!",
-            description: `You defeated ${state.selectedOpponent.name} and earned ${state.selectedOpponent.reward.xp}.`
+            description: `You defeated ${state.selectedOpponent.name} and earned ${state.selectedOpponent.reward.xp} PTCN.`
         });
     } else {
          setPet(prev => ({...prev!, interactionHistory: [`Was defeated by ${state.selectedOpponent.name} in battle.`, ...prev!.interactionHistory]}));
@@ -1022,7 +1022,6 @@ export default function PetProfilePage() {
             onSelectOpponent={(opp) => handleStartBattle(opp!)}
             isBattling={state.isBattling}
             battleResult={state.battleResult}
-            onStartBattle={() => { /* Now triggered by onSelectOpponent */ }}
             onFinishBattle={handleFinishBattle}
             battleEnvironment={state.battleEnvironment}
             />

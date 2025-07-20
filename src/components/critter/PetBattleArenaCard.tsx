@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -21,7 +22,6 @@ interface PetBattleArenaCardProps {
   onSelectOpponent: (opponent: OpponentType | null) => void;
   isBattling: boolean;
   battleResult: BattleOutput | null;
-  onStartBattle: () => void;
   onFinishBattle: () => void;
   battleEnvironment: string;
 }
@@ -32,7 +32,6 @@ export function PetBattleArenaCard({
   onSelectOpponent,
   isBattling,
   battleResult,
-  onStartBattle,
   onFinishBattle,
   battleEnvironment,
 }: PetBattleArenaCardProps) {
@@ -125,7 +124,7 @@ export function PetBattleArenaCard({
         ) : (
           <Button
             className="w-full"
-            onClick={onStartBattle}
+            onClick={() => onSelectOpponent(selectedOpponent)}
             disabled={isBattling || !selectedOpponent}
           >
             <Swords className="mr-2" />
