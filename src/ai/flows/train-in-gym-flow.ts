@@ -18,7 +18,7 @@ const TrainInGymInputSchema = z.object({
     strength: z.number().describe("The critter's strength."),
     agility: z.number().describe("The critter's agility."),
     intelligence: z.number().describe("The critter's intelligence."),
-    charisma: z.number().describe("The critter's charisma."),
+    vitality: z.number().describe("The critter's vitality."),
   }),
 });
 export type TrainInGymInput = z.infer<typeof TrainInGymInputSchema>;
@@ -46,9 +46,9 @@ const prompt = ai.definePrompt({
   prompt: `You are a training coach for a game called CritterCraft. Your job is to describe a training session for a critter that results in them earning experience points (XP).
 
 The critter's name is {{{name}}}, a Level {{{level}}} {{{species}}}.
-Stats: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Cha: {{{attributes.charisma}}}
+Stats: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Vit: {{{attributes.vitality}}}
 
-1.  **Choose a Random Attribute to Focus On**: Select ONE of the four attributes (strength, agility, intelligence, charisma) as the theme for the training.
+1.  **Choose a Random Attribute to Focus On**: Select ONE of the four attributes (strength, agility, intelligence, vitality) as the theme for the training.
 2.  **Design a Creative Training Scenario**: Create a short, 1-2 sentence description of a training exercise based on the chosen attribute. The scenario should be tailored to the pet's species and level. For example, a high-level RoboDog might run a complex holographic maze (intelligence), while a low-level Flame Squirrel might practice agility by dodging water balloons.
 3.  **Determine XP Reward**: Based on the pet's level and the intensity of the imagined exercise, determine an appropriate XP reward. A good range is between 20 and 40 XP.
 4.  **Declare the Outcome**: State that the training was successful and mention the XP earned.
