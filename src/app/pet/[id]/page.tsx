@@ -34,6 +34,7 @@ import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { PetTrainingGymCard } from '@/components/critter/PetTrainingGymCard';
 import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
+import { PetTransferCard } from '@/components/critter/PetTransferCard';
 
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -221,6 +222,8 @@ type PageState = {
   isWorking: boolean;
   jobResult: PerformJobOutput | null;
   selectedJob: JobType | null;
+
+  isTransferred: boolean;
 }
 
 type PageAction = 
@@ -239,6 +242,7 @@ type PageAction =
   | { type: 'START_JOB' }
   | { type: 'SET_JOB_RESULT', payload: PerformJobOutput }
   | { type: 'FINISH_JOB' }
+  | { type: 'TRANSFER_PET' }
 
 const initialState: PageState = {
   isLoading: false,
@@ -255,6 +259,7 @@ const initialState: PageState = {
   isWorking: false,
   jobResult: null,
   selectedJob: null,
+  isTransferred: false,
 };
 
 function pageReducer(state: PageState, action: PageAction): PageState {
@@ -274,6 +279,7 @@ function pageReducer(state: PageState, action: PageAction): PageState {
         case 'START_JOB': return { ...state, isWorking: true, jobResult: null };
         case 'SET_JOB_RESULT': return { ...state, jobResult: action.payload, isWorking: false };
         case 'FINISH_JOB': return { ...state, jobResult: null, selectedJob: null };
+        case 'TRANSFER_PET': return { ...state, isTransferred: true };
         default: return state;
     }
 }
@@ -877,6 +883,19 @@ export default function PetProfilePage() {
     dispatch({ type: 'FINISH_JOB' });
     toast({ title: 'Job Complete!', description: `${pet?.name} has returned from work.` });
   };
+  
+  const handleTransfer = (recipientAddress: string) => {
+    if (!pet) return;
+    if (!recipientAddress) {
+        toast({ variant: 'destructive', title: 'Transfer Error', description: 'Recipient address cannot be empty.' });
+        return;
+    }
+    // In a real app, this would call an extrinsic. Here we simulate it.
+    console.log(`Simulating transfer of ${pet.name} to ${recipientAddress}`);
+    setPet(prev => ({...prev!, interactionHistory: [`Transferred to a new owner at ${recipientAddress}.`, ...prev!.interactionHistory]}));
+    dispatch({ type: 'TRANSFER_PET' });
+    toast({ title: 'Transfer Initiated!', description: `${pet.name} is on their way to a new home.` });
+  }
 
   if (!pet) {
     // Loading state or placeholder
@@ -931,6 +950,7 @@ export default function PetProfilePage() {
           <PetInfoCard pet={pet} />
           <PetStatusCard status={pet.status} onInteract={handleInteraction} inventory={inventory}/>
           <PetInventoryCard inventory={inventory} />
+          <PetTransferCard onTransfer={handleTransfer} isTransferred={state.isTransferred} />
         </div>
         <div className="lg:col-span-2 space-y-6">
           <PetChatCard
