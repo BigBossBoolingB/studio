@@ -35,6 +35,7 @@ import { PetTrainingGymCard } from '@/components/critter/PetTrainingGymCard';
 import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
 import { PetTransferCard } from '@/components/critter/PetTransferCard';
+import { PetDayCareCard, DayCareServiceType } from '@/components/critter/PetDayCareCard';
 
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -224,6 +225,7 @@ type PageState = {
   selectedJob: JobType | null;
 
   isTransferred: boolean;
+  isBoarded: boolean;
 }
 
 type PageAction = 
@@ -243,6 +245,7 @@ type PageAction =
   | { type: 'SET_JOB_RESULT', payload: PerformJobOutput }
   | { type: 'FINISH_JOB' }
   | { type: 'TRANSFER_PET' }
+  | { type: 'SET_BOARDED', payload: boolean }
 
 const initialState: PageState = {
   isLoading: false,
@@ -260,6 +263,7 @@ const initialState: PageState = {
   jobResult: null,
   selectedJob: null,
   isTransferred: false,
+  isBoarded: false,
 };
 
 function pageReducer(state: PageState, action: PageAction): PageState {
@@ -280,6 +284,7 @@ function pageReducer(state: PageState, action: PageAction): PageState {
         case 'SET_JOB_RESULT': return { ...state, jobResult: action.payload, isWorking: false };
         case 'FINISH_JOB': return { ...state, jobResult: null, selectedJob: null };
         case 'TRANSFER_PET': return { ...state, isTransferred: true };
+        case 'SET_BOARDED': return { ...state, isBoarded: action.payload };
         default: return state;
     }
 }
@@ -900,6 +905,28 @@ export default function PetProfilePage() {
     toast({ title: 'Transfer Initiated!', description: `${pet.name} is on their way to a new home.` });
   }
 
+  const handleEnrollInDayCare = (service: DayCareServiceType) => {
+    if (!pet) return;
+    // Simulate enrollment
+    dispatch({ type: 'SET_BOARDED', payload: true });
+    setPet(prev => ({
+        ...prev!,
+        interactionHistory: [`Enrolled in ${service.name} Day Care.`, ...prev!.interactionHistory]
+    }));
+    toast({ title: 'Day Care Enrollment', description: `${pet.name} has been checked into ${service.name}.` });
+  };
+
+  const handleRetrieveFromDayCare = () => {
+    if (!pet) return;
+    // Simulate retrieval
+    dispatch({ type: 'SET_BOARDED', payload: false });
+    setPet(prev => ({
+        ...prev!,
+        interactionHistory: [`Retrieved from Day Care.`, ...prev!.interactionHistory]
+    }));
+    toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care.` });
+  }
+
   if (!pet) {
     // Loading state or placeholder
     return (
@@ -967,6 +994,12 @@ export default function PetProfilePage() {
             messages={state.messages}
             isTyping={state.isPetTyping}
             onSendMessage={handleSendMessage}
+            />
+          <PetDayCareCard
+            pet={pet}
+            isBoarded={state.isBoarded}
+            onEnroll={handleEnrollInDayCare}
+            onRetrieve={handleRetrieveFromDayCare}
             />
           <PetJobsCard
             jobs={MOCK_JOBS}
