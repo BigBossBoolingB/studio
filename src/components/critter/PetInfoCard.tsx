@@ -1,7 +1,6 @@
 
 'use client';
 
-import { useState } from 'react';
 import {
   Card,
   CardContent,
@@ -14,58 +13,18 @@ import { Separator } from '@/components/ui/separator';
 import Image from 'next/image';
 import { PetType } from '@/app/pet/[id]/page';
 import { PetBadges } from './PetBadges';
-import { Button } from '../ui/button';
-import { Input } from '../ui/input';
-import { Pencil, Check } from 'lucide-react';
 
 interface PetInfoCardProps {
   pet: PetType;
-  onRename: (newName: string) => void;
 }
 
-export function PetInfoCard({ pet, onRename }: PetInfoCardProps) {
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [newName, setNewName] = useState(pet.name);
-
-  const handleSaveName = () => {
-    if (newName.trim()) {
-      onRename(newName.trim());
-      setIsEditingName(false);
-    }
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleSaveName();
-    }
-  };
-
-
+export function PetInfoCard({ pet }: PetInfoCardProps) {
   return (
     <Card>
       <CardHeader>
         <div className="flex justify-between items-start">
             <div>
-              <div className="flex items-center gap-2">
-                {isEditingName ? (
-                   <div className="flex items-center gap-2">
-                     <Input 
-                        value={newName} 
-                        onChange={(e) => setNewName(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        className="h-9"
-                    />
-                     <Button size="icon" className="h-9 w-9" onClick={handleSaveName}><Check /></Button>
-                   </div>
-                ) : (
-                  <>
-                    <CardTitle>{pet.name}</CardTitle>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setIsEditingName(true)}>
-                      <Pencil />
-                    </Button>
-                  </>
-                )}
-              </div>
+              <CardTitle>{pet.name}</CardTitle>
               <CardDescription>
               Level {pet.level} {pet.species}
               </CardDescription>

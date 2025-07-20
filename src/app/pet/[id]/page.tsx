@@ -769,26 +769,6 @@ export default function PetProfilePage() {
     toast({ title: 'Job Complete!', description: `${pet?.name} has returned from work.` });
   };
 
-  const handleRenamePet = (newName: string) => {
-    if (!pet || !newName.trim()) return;
-
-    const oldName = pet.name;
-    setPet({ ...pet, name: newName.trim() });
-    
-    // Add to history
-    const newHistory = [
-      `Pet name changed from "${oldName}" to "${newName.trim()}".`,
-      ...pet.interactionHistory,
-    ];
-    setPet(prev => ({...prev!, name: newName.trim(), interactionHistory: newHistory}));
-    
-    toast({
-        title: 'Name Updated!',
-        description: `Your pet is now named ${newName.trim()}.`,
-    });
-  }
-
-
   if (!pet) {
     // Loading state or placeholder
     return (
@@ -833,7 +813,7 @@ export default function PetProfilePage() {
       </header>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
-          <PetInfoCard pet={pet} onRename={handleRenamePet}/>
+          <PetInfoCard pet={pet} />
           <PetStatusCard status={pet.status} onInteract={handleInteraction} inventory={inventory}/>
           <PetInventoryCard inventory={inventory} />
         </div>
