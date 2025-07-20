@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PawPrint } from "lucide-react";
+import { PawPrint, Vote } from "lucide-react";
 import Link from "next/link";
 
 export default function Home() {
@@ -83,6 +83,29 @@ export default function Home() {
                <Link href="/pet/adopt">
                 <PawPrint className="mr-2" />
                 Visit Adoption Center
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+       <div className="w-full max-w-6xl">
+        <Card>
+          <CardHeader>
+            <CardTitle>Ecosystem Governance</CardTitle>
+            <CardDescription>
+              Participate in the decision-making process of the CritterCraft ecosystem.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+              Your voice matters. Vote on proposals, view the treasury, and see what the council is working on.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button asChild className="w-full">
+              <Link href="/governance">
+                <Vote className="mr-2" />
+                Go to Governance Portal
               </Link>
             </Button>
           </CardFooter>
