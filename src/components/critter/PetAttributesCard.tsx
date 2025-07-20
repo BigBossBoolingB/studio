@@ -19,9 +19,9 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Core Stats</CardTitle>
+        <CardTitle>Charter Attributes</CardTitle>
         <CardDescription>
-          These are the pet's foundational stats that it was born with. They do not change over time.
+          These are the pet's immutable, foundational stats that it was born with. They represent its innate potential.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-4">

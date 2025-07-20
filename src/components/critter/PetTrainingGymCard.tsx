@@ -34,7 +34,7 @@ export function PetTrainingGymCard({
           Training Gym
         </CardTitle>
         <CardDescription>
-          Improve your pet's core attributes through specialized, level-appropriate training exercises.
+          Train your pet to gain experience (XP) and level up. Each session provides unique, AI-generated training scenarios.
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[150px] flex items-center justify-center">
@@ -51,14 +51,14 @@ export function PetTrainingGymCard({
             <div className="text-base text-muted-foreground bg-secondary/50 p-4 rounded-md">
                 <p>{trainingResult.trainingLog}</p>
                 <p className="font-bold text-foreground mt-2">
-                    {trainingResult.attributeImproved.charAt(0).toUpperCase() + trainingResult.attributeImproved.slice(1)} +{trainingResult.improvementAmount}
+                    XP Earned: +{trainingResult.xpEarned}
                 </p>
             </div>
           </div>
         ) : (
           <div className="text-center">
             <p className="text-muted-foreground">
-              Your pet is ready for a training session.
+              Your pet is ready for a training session to earn XP.
             </p>
           </div>
         )}
@@ -66,7 +66,7 @@ export function PetTrainingGymCard({
       <CardFooter>
         {trainingResult ? (
             <Button className="w-full" onClick={onFinishTraining}>
-              Finish Training <ChevronRight className="ml-2"/>
+              Continue <ChevronRight className="ml-2"/>
             </Button>
         ) : (
           <Button className="w-full" onClick={onStartTraining} disabled={isTraining}>

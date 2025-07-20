@@ -27,10 +27,9 @@ const TrainInGymOutputSchema = z.object({
   trainingLog: z
     .string()
     .describe(
-      'A short, exciting narrative of the training session, describing the activity and the outcome.'
+      'A short, exciting narrative of the training session, describing the activity and the outcome. Should be 1-2 sentences.'
     ),
-  attributeImproved: z.enum(['strength', 'agility', 'intelligence', 'charisma']),
-  improvementAmount: z.number().describe('The amount the attribute improved by. Should be 1.'),
+  xpEarned: z.number().describe('The amount of XP earned from the training session.'),
 });
 export type TrainInGymOutput = z.infer<typeof TrainInGymOutputSchema>;
 
@@ -44,21 +43,21 @@ const prompt = ai.definePrompt({
   name: 'trainInGymPrompt',
   input: { schema: TrainInGymInputSchema },
   output: { schema: TrainInGymOutputSchema },
-  prompt: `You are a training coach for a game called CritterCraft. Your job is to describe a training session for a critter based on its stats and level. The training should focus on improving one of its core attributes.
+  prompt: `You are a training coach for a game called CritterCraft. Your job is to describe a training session for a critter that results in them earning experience points (XP).
 
 The critter's name is {{{name}}}, a Level {{{level}}} {{{species}}}.
 Stats: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Cha: {{{attributes.charisma}}}
 
-1.  **Choose an Attribute to Train**: Select ONE of the four attributes (strength, agility, intelligence, charisma) to improve.
-2.  **Design a Creative Training Scenario**: Create a short, one-sentence description of a training exercise that would improve the chosen attribute. The scenario should be tailored to the pet's species and level. For example, a high-level RoboDog might run a complex holographic maze to improve intelligence, while a low-level Flame Squirrel might practice agility by dodging water balloons. A pet could practice giving charming speeches to improve charisma.
-3.  **Declare the Outcome**: State that the training was successful and that the chosen attribute improved by 1 point.
+1.  **Choose a Random Attribute to Focus On**: Select ONE of the four attributes (strength, agility, intelligence, charisma) as the theme for the training.
+2.  **Design a Creative Training Scenario**: Create a short, 1-2 sentence description of a training exercise based on the chosen attribute. The scenario should be tailored to the pet's species and level. For example, a high-level RoboDog might run a complex holographic maze (intelligence), while a low-level Flame Squirrel might practice agility by dodging water balloons.
+3.  **Determine XP Reward**: Based on the pet's level and the intensity of the imagined exercise, determine an appropriate XP reward. A good range is between 20 and 40 XP.
+4.  **Declare the Outcome**: State that the training was successful and mention the XP earned.
 
 Example Output:
-- trainingLog: "Sparky lifted a series of increasingly heavy magnetic weights, successfully improving its raw power!"
-- attributeImproved: "strength"
-- improvementAmount: 1
+- trainingLog: "Sparky lifted a series of increasingly heavy magnetic weights, pushing its limits and gaining valuable experience."
+- xpEarned: 25
 
-Generate the training log and the specific attribute that was improved. The improvement amount must be 1.`,
+Generate the training log and the XP earned.`,
 });
 
 const trainInGymFlow = ai.defineFlow(

@@ -593,15 +593,24 @@ export default function PetProfilePage() {
         
         setPet(prev => {
             if (!prev) return null;
-            const newAttributes = { ...prev.attributes };
-            newAttributes[result.attributeImproved] += result.improvementAmount;
             
-            const historyMessage = `Completed training: ${result.trainingLog} (+${result.improvementAmount} ${result.attributeImproved})`;
+            let newXp = prev.xp + result.xpEarned;
+            let newLevel = prev.level;
+            const history = [...prev.interactionHistory];
+
+            history.unshift(`Completed training: ${result.trainingLog} (+${result.xpEarned} XP)`);
+
+            while (newXp >= 100) {
+                newLevel += 1;
+                newXp -= 100;
+                history.unshift(`Leveled up to level ${newLevel}!`);
+            }
             
             return { 
                 ...prev, 
-                attributes: newAttributes,
-                interactionHistory: [historyMessage, ...prev.interactionHistory]
+                xp: newXp,
+                level: newLevel,
+                interactionHistory: history
             };
         });
 
@@ -621,7 +630,7 @@ export default function PetProfilePage() {
     setTrainingResult(null); // Reset training state
     toast({
         title: "Training Complete!",
-        description: `${pet?.name} feels stronger and more capable.`
+        description: `${pet?.name} feels stronger and more experienced.`
     });
   }
 
