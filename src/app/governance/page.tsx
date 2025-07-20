@@ -41,6 +41,8 @@ const MOCK_COUNCIL_MEMBERS = [
     { address: '5FLSigC9H...K5p2M5rnbP', name: 'Charlie' },
     { address: '5DAAnrj7V...LSw2d5i1G', name: 'Dave' },
     { address: '5G9fT3bY8...c5b3kM4d2F', name: 'Eve' },
+    { address: '5C4hrfjw...a1s2d3f4g5H', name: 'Frank' },
+    { address: '5HY2B7t5...z9x8c7v6b5N', name: 'Grace' },
 ]
 
 const MOCK_TREASURY_PROPOSALS = [
@@ -161,6 +163,7 @@ export default function GovernancePage() {
                             <div key={prop.id} className="text-sm p-2 border rounded-lg">
                                 <p className="font-semibold">{prop.purpose}</p>
                                 <p className="text-muted-foreground">{prop.amount}</p>
+
                                 <div className="flex justify-between items-center mt-1">
                                     <Badge variant="outline">{prop.status}</Badge>
                                     <Button variant="ghost" size="sm" disabled><ThumbsUp className="mr-1"/>Endorse</Button>
