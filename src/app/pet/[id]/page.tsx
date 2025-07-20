@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import {
@@ -12,7 +11,7 @@ import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
 import { trainInGym, TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
 import { battle, BattleOutput } from '@/ai/flows/battle-flow';
 import { performJob, PerformJobOutput } from '@/ai/flows/perform-job-flow';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useReducer } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
 import { PetInfoCard } from '@/components/critter/PetInfoCard';
@@ -203,6 +202,83 @@ const BATTLE_ENVIRONMENTS = [
     'Junk Scrapyard',
 ];
 
+// Reducer for complex state management
+type PageState = {
+  isLoading: boolean;
+  isRunaway: boolean;
+  suggestions: SuggestTraitsOutput | null;
+  messages: Message[];
+  isPetTyping: boolean;
+  
+  isTraining: boolean;
+  trainingResult: TrainInGymOutput | null;
+
+  isBattling: boolean;
+  battleResult: BattleOutput | null;
+  selectedOpponent: OpponentType | null;
+  battleEnvironment: string;
+
+  isWorking: boolean;
+  jobResult: PerformJobOutput | null;
+  selectedJob: JobType | null;
+}
+
+type PageAction = 
+  | { type: 'SET_LOADING', payload: boolean }
+  | { type: 'SET_RUNAWAY', payload: boolean }
+  | { type: 'SET_SUGGESTIONS', payload: SuggestTraitsOutput | null }
+  | { type: 'ADD_MESSAGE', payload: Message }
+  | { type: 'SET_PET_TYPING', payload: boolean }
+  | { type: 'START_TRAINING' }
+  | { type: 'SET_TRAINING_RESULT', payload: TrainInGymOutput }
+  | { type: 'FINISH_TRAINING' }
+  | { type: 'START_BATTLE', payload: { opponent: OpponentType, environment: string } }
+  | { type: 'SET_BATTLE_RESULT', payload: BattleOutput }
+  | { type: 'FINISH_BATTLE' }
+  | { type: 'SELECT_JOB', payload: JobType | null }
+  | { type: 'START_JOB' }
+  | { type: 'SET_JOB_RESULT', payload: PerformJobOutput }
+  | { type: 'FINISH_JOB' }
+
+const initialState: PageState = {
+  isLoading: false,
+  isRunaway: false,
+  suggestions: null,
+  messages: [],
+  isPetTyping: false,
+  isTraining: false,
+  trainingResult: null,
+  isBattling: false,
+  battleResult: null,
+  selectedOpponent: null,
+  battleEnvironment: '',
+  isWorking: false,
+  jobResult: null,
+  selectedJob: null,
+};
+
+function pageReducer(state: PageState, action: PageAction): PageState {
+    switch (action.type) {
+        case 'SET_LOADING': return { ...state, isLoading: action.payload };
+        case 'SET_RUNAWAY': return { ...state, isRunaway: action.payload };
+        case 'SET_SUGGESTIONS': return { ...state, suggestions: action.payload };
+        case 'ADD_MESSAGE': return { ...state, messages: [...state.messages, action.payload] };
+        case 'SET_PET_TYPING': return { ...state, isPetTyping: action.payload };
+        case 'START_TRAINING': return { ...state, isTraining: true, trainingResult: null };
+        case 'SET_TRAINING_RESULT': return { ...state, trainingResult: action.payload, isTraining: false };
+        case 'FINISH_TRAINING': return { ...state, trainingResult: null };
+        case 'START_BATTLE': return { ...state, isBattling: true, battleResult: null, selectedOpponent: action.payload.opponent, battleEnvironment: action.payload.environment };
+        case 'SET_BATTLE_RESULT': return { ...state, battleResult: action.payload };
+        case 'FINISH_BATTLE': return { ...state, battleResult: null, isBattling: false, selectedOpponent: null, battleEnvironment: '' };
+        case 'SELECT_JOB': return { ...state, selectedJob: action.payload };
+        case 'START_JOB': return { ...state, isWorking: true, jobResult: null };
+        case 'SET_JOB_RESULT': return { ...state, jobResult: action.payload, isWorking: false };
+        case 'FINISH_JOB': return { ...state, jobResult: null, selectedJob: null };
+        default: return state;
+    }
+}
+
+
 export default function PetProfilePage() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -263,29 +339,9 @@ export default function PetProfilePage() {
   const [pet, setPet] = useState<PetType | null>(null);
   const [inventory, setInventory] = useState(MOCK_INVENTORY);
   const [quests, setQuests] = useState(MOCK_QUESTS);
-  const [suggestions, setSuggestions] = useState<SuggestTraitsOutput | null>(
-    null
-  );
-  const [isLoading, setIsLoading] = useState(false);
-  const [isRunaway, setIsRunaway] = useState(false);
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [isPetTyping, setIsPetTyping] = useState(false);
   const notificationCooldown = useRef(false);
 
-  // Training state
-  const [isTraining, setIsTraining] = useState(false);
-  const [trainingResult, setTrainingResult] = useState<TrainInGymOutput | null>(null);
-
-  // Battle state
-  const [isBattling, setIsBattling] = useState(false);
-  const [battleResult, setBattleResult] = useState<BattleOutput | null>(null);
-  const [selectedOpponent, setSelectedOpponent] = useState<OpponentType | null>(null);
-  const [battleEnvironment, setBattleEnvironment] = useState<string>('');
-  
-  // Job state
-  const [isWorking, setIsWorking] = useState(false);
-  const [jobResult, setJobResult] = useState<PerformJobOutput | null>(null);
-  const [selectedJob, setSelectedJob] = useState<JobType | null>(null);
+  const [state, dispatch] = useReducer(pageReducer, initialState);
 
   useEffect(() => {
     setPet(getInitialPetData());
@@ -293,14 +349,15 @@ export default function PetProfilePage() {
 
 
   useEffect(() => {
-    if (!pet) return;
+    if (!pet || state.isRunaway) return;
 
     const interval = setInterval(() => {
+      const now = new Date().getTime();
+      
       // Check for runaway status first
       const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
-      if (new Date().getTime() - pet.timestamps.lastPlayed > thirtyDaysInMs) {
-        if (!isRunaway) {
-          setIsRunaway(true);
+      if (now - pet.timestamps.lastPlayed > thirtyDaysInMs) {
+          dispatch({ type: 'SET_RUNAWAY', payload: true });
           setQuests((prevQuests) => {
             const runawayQuestExists = prevQuests.some(
               (q) => q.id === 'quest_runaway'
@@ -324,13 +381,12 @@ export default function PetProfilePage() {
             description:
               'Your pet felt neglected and has left. Complete the new quest to find them!',
           });
-        }
         return; // Stop further processing if pet has run away
       }
 
       setPet((prevPet) => {
         if (!prevPet) return null;
-        const now = new Date().getTime();
+        
         const timeSinceFed = now - prevPet.timestamps.lastFed;
         const timeSincePlayed = now - prevPet.timestamps.lastPlayed;
         const timeSinceGroomed = now - prevPet.timestamps.lastGroomed;
@@ -409,7 +465,7 @@ export default function PetProfilePage() {
     }, 5000); // Update every 5 seconds
 
     return () => clearInterval(interval);
-  }, [pet, isRunaway, toast]);
+  }, [pet, state.isRunaway, toast]);
 
   const handleInteraction = (interactionType: 'food' | 'toy' | 'grooming' | 'social') => {
     if (!pet) return;
@@ -486,7 +542,7 @@ export default function PetProfilePage() {
     if (!quest || quest.status !== 'active') return;
 
     if (quest.id === 'quest_runaway') {
-        setIsRunaway(false);
+        dispatch({ type: 'SET_RUNAWAY', payload: false });
         setPet(prevPet => ({
             ...prevPet!,
             timestamps: {
@@ -534,8 +590,8 @@ export default function PetProfilePage() {
 
   const handleGetSuggestions = async () => {
     if (!pet) return;
-    setIsLoading(true);
-    setSuggestions(null);
+    dispatch({ type: 'SET_LOADING', payload: true });
+    dispatch({ type: 'SET_SUGGESTIONS', payload: null });
     try {
       // Simulate categorizing history for the AI
       const battleHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('battle') || h.toLowerCase().includes('defeated'));
@@ -549,7 +605,7 @@ export default function PetProfilePage() {
         battleHistory: battleHistory.slice(0, 10),
         questHistory: questHistory.slice(0, 10),
       });
-      setSuggestions(result);
+      dispatch({ type: 'SET_SUGGESTIONS', payload: result });
     } catch (error) {
       console.error('Error getting trait suggestions:', error);
       toast({
@@ -558,13 +614,13 @@ export default function PetProfilePage() {
         description: 'Could not get AI suggestions. Please try again.',
       });
     } finally {
-      setIsLoading(false);
+      dispatch({ type: 'SET_LOADING', payload: false });
     }
   };
 
   const handleAcceptTrait = (trait: string) => {
     if (!pet) return;
-    const suggestion = suggestions?.suggestedTraits.find(s => s.trait === trait);
+    const suggestion = state.suggestions?.suggestedTraits.find(s => s.trait === trait);
     if (!suggestion) return;
 
     if (!pet.personalityTraits.includes(trait)) {
@@ -593,7 +649,7 @@ export default function PetProfilePage() {
         console.error("Failed to create memory card:", err);
       });
 
-      setSuggestions(null);
+      dispatch({ type: 'SET_SUGGESTIONS', payload: null });
     }
   };
   
@@ -601,9 +657,8 @@ export default function PetProfilePage() {
     if (!pet) return;
 
     const userMessage: Message = { role: 'user', content: messageContent };
-    const currentMessages = [...messages, userMessage];
-    setMessages(currentMessages);
-    setIsPetTyping(true);
+    dispatch({ type: 'ADD_MESSAGE', payload: userMessage });
+    dispatch({ type: 'SET_PET_TYPING', payload: true });
 
     try {
       const result = await chatWithPet({
@@ -612,11 +667,11 @@ export default function PetProfilePage() {
         level: pet.level,
         personalityTraits: pet.personalityTraits,
         userMessage: messageContent,
-        chatHistory: currentMessages.slice(-6).map(m => ({role: m.role as 'user' | 'model', content: m.content})), // send last 3 turns
+        chatHistory: [...state.messages, userMessage].slice(-6).map(m => ({role: m.role as 'user' | 'model', content: m.content})), // send last 3 turns
       });
 
       const petMessage: Message = { role: 'model', content: result.response };
-      setMessages(prev => [...prev, petMessage]);
+      dispatch({ type: 'ADD_MESSAGE', payload: petMessage });
 
       setPet(prevPet => {
         if (!prevPet) return null;
@@ -638,16 +693,15 @@ export default function PetProfilePage() {
         description: 'Could not get a response from your pet.',
       });
        const petMessage: Message = { role: 'model', content: "..." };
-       setMessages(prev => [...prev, petMessage]);
+       dispatch({ type: 'ADD_MESSAGE', payload: petMessage });
     } finally {
-      setIsPetTyping(false);
+      dispatch({ type: 'SET_PET_TYPING', payload: false });
     }
   };
 
   const handleStartTraining = async () => {
     if (!pet) return;
-    setIsTraining(true);
-    setTrainingResult(null);
+    dispatch({ type: 'START_TRAINING' });
     try {
         const result = await trainInGym({
             name: pet.name,
@@ -656,7 +710,7 @@ export default function PetProfilePage() {
             attributes: pet.attributes
         });
 
-        setTrainingResult(result);
+        dispatch({ type: 'SET_TRAINING_RESULT', payload: result });
         
         setPet(prev => {
             if (!prev) return null;
@@ -688,27 +742,24 @@ export default function PetProfilePage() {
             title: 'Training Error',
             description: 'Could not complete the training session. Please try again.',
         });
-    } finally {
-        setIsTraining(false);
+        dispatch({ type: 'FINISH_TRAINING' });
     }
   };
 
   const handleFinishTraining = () => {
-    setTrainingResult(null); // Reset training state
+    dispatch({ type: 'FINISH_TRAINING' }); // Reset training state
     toast({
         title: "Training Complete!",
         description: `${pet?.name} feels stronger and more experienced.`
     });
   }
 
-  const handleStartBattle = async () => {
-    if (!pet || !selectedOpponent) return;
-    setIsBattling(true);
-    setBattleResult(null);
+  const handleStartBattle = async (opponent: OpponentType) => {
+    if (!pet || !opponent) return;
 
     // Select a random environment for the battle
     const env = BATTLE_ENVIRONMENTS[Math.floor(Math.random() * BATTLE_ENVIRONMENTS.length)];
-    setBattleEnvironment(env);
+    dispatch({ type: 'START_BATTLE', payload: { opponent, environment: env } });
     
     try {
         const result = await battle({
@@ -720,15 +771,15 @@ export default function PetProfilePage() {
                 personalityTraits: pet.personalityTraits,
             },
             opponent: {
-                name: selectedOpponent.name,
-                species: selectedOpponent.species,
-                level: selectedOpponent.level,
-                attributes: selectedOpponent.attributes,
-                personalityTraits: selectedOpponent.personalityTraits,
+                name: opponent.name,
+                species: opponent.species,
+                level: opponent.level,
+                attributes: opponent.attributes,
+                personalityTraits: opponent.personalityTraits,
             },
             environment: env,
         });
-        setBattleResult(result);
+        dispatch({ type: 'SET_BATTLE_RESULT', payload: result });
     } catch(error) {
         console.error('Error in battle:', error);
         toast({
@@ -736,19 +787,19 @@ export default function PetProfilePage() {
             title: 'Battle Error',
             description: 'Could not complete the battle. Please try again.',
         });
-        setIsBattling(false);
+        dispatch({ type: 'FINISH_BATTLE' });
     }
   }
 
   const handleFinishBattle = () => {
-    if (!pet || !battleResult || !selectedOpponent) return;
+    if (!pet || !state.battleResult || !state.selectedOpponent) return;
 
-    if (battleResult.winner === 'player') {
-        let newXp = pet.xp + selectedOpponent.reward.xp;
+    if (state.battleResult.winner === 'player') {
+        let newXp = pet.xp + state.selectedOpponent.reward.xp;
         let newLevel = pet.level;
         let newHistory = [...pet.interactionHistory];
 
-        newHistory.unshift(`Defeated ${selectedOpponent.name} in battle and earned ${selectedOpponent.reward.xp} XP!`);
+        newHistory.unshift(`Defeated ${state.selectedOpponent.name} in battle and earned ${state.selectedOpponent.reward.xp} XP!`);
 
         while (newXp >= 100) {
             newLevel += 1;
@@ -759,27 +810,23 @@ export default function PetProfilePage() {
         setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory });
         toast({
             title: "Victory!",
-            description: `You defeated ${selectedOpponent.name} and earned ${selectedOpponent.reward.xp}.`
+            description: `You defeated ${state.selectedOpponent.name} and earned ${state.selectedOpponent.reward.xp}.`
         });
     } else {
-         setPet(prev => ({...prev!, interactionHistory: [`Was defeated by ${selectedOpponent.name} in battle.`, ...prev!.interactionHistory]}));
+         setPet(prev => ({...prev!, interactionHistory: [`Was defeated by ${state.selectedOpponent.name} in battle.`, ...prev!.interactionHistory]}));
          toast({
             variant: 'destructive',
             title: "Defeat",
-            description: `You were defeated by ${selectedOpponent.name}. Better luck next time!`
+            description: `You were defeated by ${state.selectedOpponent.name}. Better luck next time!`
         });
     }
 
-    setBattleResult(null);
-    setSelectedOpponent(null);
-    setIsBattling(false);
-    setBattleEnvironment('');
+    dispatch({ type: 'FINISH_BATTLE' });
   }
 
   const handleStartJob = async () => {
-    if (!pet || !selectedJob) return;
-    setIsWorking(true);
-    setJobResult(null);
+    if (!pet || !state.selectedJob) return;
+    dispatch({ type: 'START_JOB' });
 
     try {
         const result = await performJob({
@@ -787,10 +834,10 @@ export default function PetProfilePage() {
             species: pet.species,
             attributes: pet.attributes,
             personalityTraits: pet.personalityTraits,
-            job: selectedJob,
+            job: state.selectedJob,
         });
 
-        setJobResult(result);
+        dispatch({ type: 'SET_JOB_RESULT', payload: result });
 
         setPet(prev => {
             if (!prev) return null;
@@ -800,7 +847,7 @@ export default function PetProfilePage() {
             let newLevel = prev.level;
             
             const history = [...prev.interactionHistory];
-            history.unshift(`Completed job '${selectedJob.title}', earning ${result.bitsEarned} BITS and ${result.xpEarned} XP. Log: ${result.jobLog}`);
+            history.unshift(`Completed job '${state.selectedJob?.title}', earning ${result.bitsEarned} BITS and ${result.xpEarned} XP. Log: ${result.jobLog}`);
 
             while (newXp >= 100) {
                 newLevel += 1;
@@ -820,14 +867,12 @@ export default function PetProfilePage() {
     } catch (error) {
         console.error("Error performing job:", error);
         toast({ variant: 'destructive', title: 'Job Error', description: 'Could not complete the job.' });
-    } finally {
-        setIsWorking(false);
+        dispatch({ type: 'FINISH_JOB' });
     }
   };
 
   const handleFinishJob = () => {
-    setJobResult(null);
-    setSelectedJob(null);
+    dispatch({ type: 'FINISH_JOB' });
     toast({ title: 'Job Complete!', description: `${pet?.name} has returned from work.` });
   };
 
@@ -840,7 +885,7 @@ export default function PetProfilePage() {
     )
   }
 
-  if (isRunaway) {
+  if (state.isRunaway) {
     return (
         <main className="container mx-auto p-4 md:p-8 lg:p-12">
             <Card className="w-full max-w-2xl mx-auto text-center">
@@ -888,42 +933,42 @@ export default function PetProfilePage() {
         <div className="lg:col-span-2 space-y-6">
           <PetChatCard
             petName={pet.name}
-            messages={messages}
-            isTyping={isPetTyping}
+            messages={state.messages}
+            isTyping={state.isPetTyping}
             onSendMessage={handleSendMessage}
             />
           <PetJobsCard
             jobs={MOCK_JOBS}
-            selectedJob={selectedJob}
-            onSelectJob={setSelectedJob}
-            isWorking={isWorking}
-            jobResult={jobResult}
+            selectedJob={state.selectedJob}
+            onSelectJob={(job) => dispatch({ type: 'SELECT_JOB', payload: job })}
+            isWorking={state.isWorking}
+            jobResult={state.jobResult}
             onStartJob={handleStartJob}
             onFinishJob={handleFinishJob}
             />
           <PetTrainingGymCard
-            isTraining={isTraining}
-            trainingResult={trainingResult}
+            isTraining={state.isTraining}
+            trainingResult={state.trainingResult}
             onStartTraining={handleStartTraining}
             onFinishTraining={handleFinishTraining}
             />
           <PetBattleArenaCard 
             opponents={MOCK_OPPONENTS}
-            selectedOpponent={selectedOpponent}
-            onSelectOpponent={setSelectedOpponent}
-            isBattling={isBattling}
-            battleResult={battleResult}
-            onStartBattle={handleStartBattle}
+            selectedOpponent={state.selectedOpponent}
+            onSelectOpponent={(opp) => handleStartBattle(opp!)}
+            isBattling={state.isBattling}
+            battleResult={state.battleResult}
+            onStartBattle={() => { /* Now triggered by onSelectOpponent */ }}
             onFinishBattle={handleFinishBattle}
-            battleEnvironment={battleEnvironment}
+            battleEnvironment={state.battleEnvironment}
             />
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
           <PetPersonalityCard traits={pet.personalityTraits} />
           <PetQuestsCard quests={quests} onCompleteQuest={handleCompleteQuest}/>
           <PetEvolutionCard
-            isLoading={isLoading}
-            suggestions={suggestions}
+            isLoading={state.isLoading}
+            suggestions={state.suggestions}
             onGetSuggestions={handleGetSuggestions}
             onAcceptTrait={handleAcceptTrait}
             pet={pet}

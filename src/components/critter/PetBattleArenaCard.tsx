@@ -64,7 +64,7 @@ export function PetBattleArenaCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[200px] flex flex-col items-center justify-center">
-        {isBattling ? (
+        {isBattling && !battleResult ? (
           <div className="flex flex-col items-center gap-4 text-center">
             <Loader className="animate-spin h-8 w-8 text-primary" />
             <p className="text-muted-foreground">Battle in progress...</p>
