@@ -20,6 +20,7 @@ const CritterSchema = z.object({
     intelligence: z.number().describe("The critter's intelligence."),
     vitality: z.number().describe("The critter's vitality."),
   }),
+  personalityTraits: z.array(z.string()).describe("The critter's personality traits."),
 });
 
 const BattleInputSchema = z.object({
@@ -52,7 +53,7 @@ const prompt = ai.definePrompt({
   model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are a battle commentator for a game called CritterCraft. Your job is to create an exciting, turn-by-turn narrative for a fight between two critters.
 
-The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters. For example, a "Flame Squirrel" would have an advantage in "Geothermal Vents", while a "Rock Golem" might be slower in a "Flooded Cavern".
+The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters.
 
 First, calculate the effective combat stats for each critter based on their base attributes and level using these exact formulas:
 - Effective HP (EHP) = (base_vitality * 10) + (level * 5) + 50
@@ -66,17 +67,20 @@ The player's critter is:
 - Species: {{{player.species}}}
 - Level: {{{player.level}}}
 - Stats: Str: {{{player.attributes.strength}}}, Agi: {{{player.attributes.agility}}}, Int: {{{player.attributes.intelligence}}}, Vit: {{{player.attributes.vitality}}}
+- Personality: {{#each player.personalityTraits}}'{{this}}' {{/each}}
 
 The opponent's critter is:
 - Name: {{{opponent.name}}}
 - Species: {{{opponent.species}}}
 - Level: {{{opponent.level}}}
 - Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
+- Personality: {{#each opponent.personalityTraits}}'{{this}}' {{/each}}
 
-1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD, EENR) and the environment, determine who would likely win. The critter with higher effective stats should have an advantage. A basic attack's damage should be influenced by the attacker's strength.
-2.  **Energy Management**: Each powerful move consumes energy. A critter that runs out of energy will be tired and less effective. Incorporate this into your simulation. A higher intelligence stat might mean more efficient energy use.
-3.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks (like a 'BattleMove::Attack'), and how the environment and energy levels played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
-4.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
+1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD, EENR), personality traits, and the environment, determine who would likely win. The critter with higher effective stats should have an advantage. A basic attack's damage should be influenced by the attacker's strength.
+2.  **Personality Influence**: Simple personality traits can influence the battle. An 'Aggressive' pet might deal slightly more damage. A 'Sturdy' pet might take slightly less. A 'Brave' pet might get an attack bonus when its HP is low. A 'Timid' pet might have a higher chance to miss. Incorporate these simple modifiers into your simulation.
+3.  **Energy Management**: Each powerful move consumes energy. A critter that runs out of energy will be tired and less effective. Incorporate this into your simulation. A higher intelligence stat might mean more efficient energy use.
+4.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks (like a 'BattleMove::Attack'), and how the environment, energy levels, and personality traits played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
+5.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
 });
 
 const battleFlow = ai.defineFlow(
