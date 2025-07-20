@@ -22,10 +22,18 @@ export function PetInfoCard({ pet }: PetInfoCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{pet.name}</CardTitle>
-        <CardDescription>
-          Level {pet.level} {pet.species}
-        </CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle>{pet.name}</CardTitle>
+                <CardDescription>
+                Level {pet.level} {pet.species}
+                </CardDescription>
+            </div>
+            <div className="text-right">
+                <div className="font-bold text-lg text-primary">{pet.bits} BITS</div>
+                <div className="text-xs text-muted-foreground">Balance</div>
+            </div>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="relative">

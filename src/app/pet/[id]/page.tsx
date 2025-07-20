@@ -10,6 +10,7 @@ import { chatWithPet } from '@/ai/flows/chat-with-pet-flow';
 import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
 import { trainInGym, TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
 import { battle, BattleOutput } from '@/ai/flows/battle-flow';
+import { performJob, PerformJobOutput } from '@/ai/flows/perform-job-flow';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useSearchParams, useRouter } from 'next/navigation';
 
@@ -32,6 +33,7 @@ import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { PetTrainingGymCard } from '@/components/critter/PetTrainingGymCard';
 import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
+import { PetJobsCard } from '@/components/critter/PetJobsCard';
 
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -67,6 +69,33 @@ const MOCK_QUESTS = [
     }
 ]
 
+const MOCK_JOBS = [
+    {
+        id: 'job_1',
+        title: 'Crystal Mining',
+        description: 'Mine for rare crystals in the Geothermal Vents.',
+        requiredAttribute: 'strength' as const,
+        baseReward: 50,
+    },
+    {
+        id: 'job_2',
+        title: 'Bioluminescent Guide',
+        description: 'Guide travelers through the dark Flooded Caverns.',
+        requiredAttribute: 'intelligence' as const,
+        baseReward: 75,
+    },
+    {
+        id: 'job_3',
+        title: 'Herbalist Assistant',
+        description: 'Find and collect rare herbs in the Crystal Garden.',
+        requiredAttribute: 'agility' as const,
+        baseReward: 60,
+    }
+];
+
+export type JobType = typeof MOCK_JOBS[0];
+
+
 // Mock data - in a real app, this would be fetched from a blockchain/database
 const MOCK_PET_DATA = {
   id: '1',
@@ -76,6 +105,7 @@ const MOCK_PET_DATA = {
   image: 'https://placehold.co/400x400.png',
   level: 5,
   xp: 65,
+  bits: 250, // Blockchain Integrated Tokens
   attributes: {
     strength: 12,
     agility: 15,
@@ -189,6 +219,7 @@ export default function PetProfilePage() {
       elementalAffinity: element,
       level: 1,
       xp: 0,
+      bits: 100,
       attributes: { // Give new pets some random stats
         strength: Math.floor(Math.random() * 5) + 1,
         agility: Math.floor(Math.random() * 5) + 1,
@@ -225,6 +256,11 @@ export default function PetProfilePage() {
   const [battleResult, setBattleResult] = useState<BattleOutput | null>(null);
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentType | null>(null);
   const [battleEnvironment, setBattleEnvironment] = useState<string>('');
+  
+  // Job state
+  const [isWorking, setIsWorking] = useState(false);
+  const [jobResult, setJobResult] = useState<PerformJobOutput | null>(null);
+  const [selectedJob, setSelectedJob] = useState<JobType | null>(null);
 
   useEffect(() => {
     setPet(getInitialPetData());
@@ -662,6 +698,61 @@ export default function PetProfilePage() {
     setBattleEnvironment('');
   }
 
+  const handleStartJob = async () => {
+    if (!pet || !selectedJob) return;
+    setIsWorking(true);
+    setJobResult(null);
+
+    try {
+        const result = await performJob({
+            name: pet.name,
+            species: pet.species,
+            attributes: pet.attributes,
+            personalityTraits: pet.personalityTraits,
+            job: selectedJob,
+        });
+
+        setJobResult(result);
+
+        setPet(prev => {
+            if (!prev) return null;
+            
+            const newBits = prev.bits + result.bitsEarned;
+            let newXp = prev.xp + result.xpEarned;
+            let newLevel = prev.level;
+            
+            const history = [...prev.interactionHistory];
+            history.unshift(`Completed job '${selectedJob.title}', earning ${result.bitsEarned} BITS and ${result.xpEarned} XP. Log: ${result.jobLog}`);
+
+            while (newXp >= 100) {
+                newLevel += 1;
+                newXp -= 100;
+                history.unshift(`Leveled up to level ${newLevel}!`);
+            }
+
+            return {
+                ...prev,
+                bits: newBits,
+                xp: newXp,
+                level: newLevel,
+                interactionHistory: history,
+            };
+        });
+
+    } catch (error) {
+        console.error("Error performing job:", error);
+        toast({ variant: 'destructive', title: 'Job Error', description: 'Could not complete the job.' });
+    } finally {
+        setIsWorking(false);
+    }
+  };
+
+  const handleFinishJob = () => {
+    setJobResult(null);
+    setSelectedJob(null);
+    toast({ title: 'Job Complete!', description: `${pet?.name} has returned from work.` });
+  };
+
 
   if (!pet) {
     // Loading state or placeholder
@@ -717,6 +808,15 @@ export default function PetProfilePage() {
             messages={messages}
             isTyping={isPetTyping}
             onSendMessage={handleSendMessage}
+            />
+          <PetJobsCard
+            jobs={MOCK_JOBS}
+            selectedJob={selectedJob}
+            onSelectJob={setSelectedJob}
+            isWorking={isWorking}
+            jobResult={jobResult}
+            onStartJob={handleStartJob}
+            onFinishJob={handleFinishJob}
             />
           <PetTrainingGymCard
             isTraining={isTraining}
