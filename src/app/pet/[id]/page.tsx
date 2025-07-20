@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -90,6 +91,13 @@ const MOCK_JOBS = [
         description: 'Find and collect rare herbs in the Crystal Garden.',
         requiredAttribute: 'intelligence' as const,
         baseReward: 60,
+    },
+    {
+        id: 'job_4',
+        title: 'Network Sentry',
+        description: 'Monitor network traffic for anomalies and help secure the chain.',
+        requiredAttribute: 'intelligence' as const,
+        baseReward: 100,
     }
 ];
 
@@ -697,7 +705,7 @@ export default function PetProfilePage() {
         setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory });
         toast({
             title: "Victory!",
-            description: `You defeated ${selectedOpponent.name} and earned ${selectedOpponent.reward.xp} XP.`
+            description: `You defeated ${selectedOpponent.name} and earned ${selectedOpponent.reward.xp}.`
         });
     } else {
          setPet(prev => ({...prev!, interactionHistory: [`Was defeated by ${selectedOpponent.name} in battle.`, ...prev!.interactionHistory]}));
@@ -866,3 +874,5 @@ export default function PetProfilePage() {
     </main>
   );
 }
+
+    
