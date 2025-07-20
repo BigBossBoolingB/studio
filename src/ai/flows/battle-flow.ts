@@ -54,6 +54,12 @@ const prompt = ai.definePrompt({
 
 The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters. For example, a "Flame Squirrel" would have an advantage in "Geothermal Vents", while a "Rock Golem" might be slower in a "Flooded Cavern".
 
+First, calculate the effective combat stats for each critter based on their base attributes and level using these exact formulas:
+- Effective HP (EHP) = (base_vitality * 10) + (level * 5) + 50
+- Effective Attack (EATK) = (base_strength * 2) + level
+- Effective Defense (EDEF) = (base_vitality * 1) + level
+- Effective Speed (ESPD) = (base_agility * 2) + level
+
 The player's critter is:
 - Name: {{{player.name}}}
 - Species: {{{player.species}}}
@@ -66,7 +72,7 @@ The opponent's critter is:
 - Level: {{{opponent.level}}}
 - Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
 
-1.  **Simulate the Battle**: Based on their levels, stats, and the environment, determine who would likely win. The critter with higher overall stats and level should have an advantage, but the environment can be a deciding factor. Strength should influence attack power, agility should influence dodging, intelligence could influence special tactics, and vitality could affect health and resilience.
+1.  **Simulate the Battle**: Based on the calculated effective combat stats (EHP, EATK, EDEF, ESPD) and the environment, determine who would likely win. The critter with higher effective stats should have an advantage, but the environment can be a deciding factor.
 2.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks, and how the environment played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
 3.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
 });
