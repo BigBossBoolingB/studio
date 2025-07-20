@@ -15,7 +15,7 @@ const JobSchema = z.object({
   title: z.string().describe('The title of the job.'),
   description: z.string().describe('A brief description of the job.'),
   requiredAttribute: z
-    .enum(['strength', 'agility', 'intelligence', 'vitality'])
+    .enum(['strength', 'agility', 'intelligence', 'charisma'])
     .describe('The primary attribute required for this job.'),
   baseReward: z.number().describe('The base BITS reward for the job.'),
 });
@@ -27,7 +27,7 @@ const PerformJobInputSchema = z.object({
     strength: z.number(),
     agility: z.number(),
     intelligence: z.number(),
-    vitality: z.number(),
+    charisma: z.number(),
   }),
   personalityTraits: z.array(z.string()),
   job: JobSchema,
@@ -61,7 +61,7 @@ const prompt = ai.definePrompt({
 
 The pet is {{{name}}}, a {{{species}}}.
 Personality: {{#each personalityTraits}}'{{this}}' {{/each}}.
-Attributes: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Vit: {{{attributes.vitality}}}
+Attributes: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Cha: {{{attributes.charisma}}}
 
 The job is "{{{job.title}}}".
 Description: {{{job.description}}}

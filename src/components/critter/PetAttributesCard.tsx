@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { BrainCircuit, Dumbbell, Shield, Zap } from 'lucide-react';
+import { BrainCircuit, Dumbbell, Smile, Zap } from 'lucide-react';
 import { PetType } from '@/app/pet/[id]/page';
 
 interface PetAttributesCardProps {
@@ -41,9 +41,9 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
           <span>{attributes.intelligence}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Shield className="text-accent" />
-          <span className="font-semibold">Vitality:</span>
-          <span>{attributes.vitality}</span>
+          <Smile className="text-accent" />
+          <span className="font-semibold">Charisma:</span>
+          <span>{attributes.charisma}</span>
         </div>
       </CardContent>
     </Card>

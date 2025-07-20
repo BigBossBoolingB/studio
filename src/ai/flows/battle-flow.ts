@@ -18,7 +18,7 @@ const CritterSchema = z.object({
     strength: z.number().describe("The critter's strength."),
     agility: z.number().describe("The critter's agility."),
     intelligence: z.number().describe("The critter's intelligence."),
-    vitality: z.number().describe("The critter's vitality."),
+    charisma: z.number().describe("The critter's charisma."),
   }),
 });
 
@@ -58,15 +58,15 @@ The player's critter is:
 - Name: {{{player.name}}}
 - Species: {{{player.species}}}
 - Level: {{{player.level}}}
-- Stats: Str: {{{player.attributes.strength}}}, Agi: {{{player.attributes.agility}}}, Int: {{{player.attributes.intelligence}}}, Vit: {{{player.attributes.vitality}}}
+- Stats: Str: {{{player.attributes.strength}}}, Agi: {{{player.attributes.agility}}}, Int: {{{player.attributes.intelligence}}}, Cha: {{{player.attributes.charisma}}}
 
 The opponent's critter is:
 - Name: {{{opponent.name}}}
 - Species: {{{opponent.species}}}
 - Level: {{{opponent.level}}}
-- Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Vit: {{{opponent.attributes.vitality}}}
+- Stats: Str: {{{opponent.attributes.strength}}}, Agi: {{{opponent.attributes.agility}}}, Int: {{{opponent.attributes.intelligence}}}, Cha: {{{opponent.attributes.charisma}}}
 
-1.  **Simulate the Battle**: Based on their levels, stats, and the environment, determine who would likely win. The critter with higher overall stats and level should have an advantage, but the environment can be a deciding factor. Strength should influence attack power, agility should influence dodging, intelligence could influence special tactics, and vitality influences resilience.
+1.  **Simulate the Battle**: Based on their levels, stats, and the environment, determine who would likely win. The critter with higher overall stats and level should have an advantage, but the environment can be a deciding factor. Strength should influence attack power, agility should influence dodging, intelligence could influence special tactics, and charisma could affect morale or cause distractions.
 2.  **Write the Battle Log**: Create a short, dramatic, 3-5 sentence narrative of the fight. Describe the key moments, attacks, and how the environment played a role in the final move that decides the winner. Make it exciting and specific to the critters' species!
 3.  **Declare the Winner**: Based on your simulation, declare either 'player' or 'opponent' as the winner.`,
 });
