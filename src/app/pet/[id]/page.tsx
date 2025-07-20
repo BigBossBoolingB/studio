@@ -401,8 +401,9 @@ export default function PetProfilePage() {
 
   const handleInteraction = (interactionType: 'food' | 'toy' | 'grooming' | 'social') => {
     if (!pet) return;
-    const items = inventory.filter(i => i.type === interactionType);
-    if (items.length === 0) {
+    
+    const hasItem = inventory.some(i => i.type === interactionType);
+    if (!hasItem) {
         toast({
             variant: 'destructive',
             title: `No ${interactionType} items!`,
@@ -412,8 +413,8 @@ export default function PetProfilePage() {
     }
 
     // Find the best item of the type (highest value)
-    const item = items.sort((a, b) => b.value - a.value)[0];
-    if (!item) return;
+    const item = inventory.filter(i => i.type === interactionType).sort((a, b) => b.value - a.value)[0];
+    if (!item) return; // Should not happen due to check above, but as a safeguard.
 
     let newStatus = { ...pet.status };
     let newHistory = [...pet.interactionHistory];
