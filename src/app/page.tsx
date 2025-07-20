@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -7,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PawPrint, Vote } from "lucide-react";
+import { PawPrint, Store, Vote } from "lucide-react";
 import Link from "next/link";
 
 export default function Home() {
@@ -88,7 +89,28 @@ export default function Home() {
           </CardFooter>
         </Card>
       </div>
-       <div className="w-full max-w-6xl">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl">
+        <Card>
+          <CardHeader>
+            <CardTitle>Item Shop</CardTitle>
+            <CardDescription>
+              Buy food, toys, and other essentials for your critters.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-muted-foreground">
+             Use your earned PetCoin (PTCN) to purchase items that will help your pet grow and thrive.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button asChild className="w-full">
+              <Link href="/shop/item-shop">
+                <Store className="mr-2" />
+                Go to Item Shop
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
         <Card>
           <CardHeader>
             <CardTitle>Ecosystem Governance</CardTitle>
