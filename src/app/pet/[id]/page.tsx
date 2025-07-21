@@ -35,7 +35,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, Smile, Sparkles as SparkleIcon, HandSoap, Users, Store, Vote } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -509,11 +509,9 @@ export default function PetProfilePage() {
     let newLevel = pet.level;
     let newTimestamps = { ...pet.timestamps };
     
-    let xpGainedFromLevelUp = 0;
     while (newXp >= 100) {
         newLevel += 1;
         newXp -= 100;
-        xpGainedFromLevelUp += 100; // Keep track of XP used for level up
         newHistory.unshift(`Leveled up to level ${newLevel}!`);
     }
 
