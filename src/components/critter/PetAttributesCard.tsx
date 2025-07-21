@@ -19,7 +19,7 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Charter Attributes</CardTitle>
+        <CardTitle>Core Blueprint</CardTitle>
         <CardDescription>
           These are the pet's immutable, foundational stats that it was born with. They represent its innate potential.
         </CardDescription>
