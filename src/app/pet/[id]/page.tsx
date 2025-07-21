@@ -585,8 +585,16 @@ export default function PetProfilePage() {
     let newXp = pet.xp + quest.reward.xp;
     let newLevel = pet.level;
     let newHistory = [...pet.interactionHistory];
+    let newBadges = [...pet.badges];
 
     newHistory.unshift(`Completed quest: "${quest.title}" and earned ${quest.reward.xp} XP!`);
+    
+    // Add a badge for completing a quest
+    const badgeId = `quest_${quest.id}_badge`;
+    if (!newBadges.some(b => b.id === badgeId)) {
+        newBadges.push({ id: badgeId, icon: QuestBadgeIcon, description: `Completed: ${quest.title}` });
+    }
+
 
     while (newXp >= 100) {
         newLevel += 1;
@@ -599,6 +607,7 @@ export default function PetProfilePage() {
         xp: newXp,
         level: newLevel,
         interactionHistory: newHistory,
+        badges: newBadges,
     });
 
     setQuests(quests.map(q => q.id === questId ? {...q, status: 'completed'} : q));
@@ -814,8 +823,16 @@ export default function PetProfilePage() {
         let newXp = pet.xp + state.selectedOpponent.reward.xp;
         let newLevel = pet.level;
         let newHistory = [...pet.interactionHistory];
+        let newBadges = [...pet.badges];
 
         newHistory.unshift(`Defeated ${state.selectedOpponent.name} in battle and earned ${state.selectedOpponent.reward.xp} XP!`);
+
+        // Add a badge for winning a battle
+        const badgeId = `battle_${state.selectedOpponent.id}_badge`;
+        if (!newBadges.some(b => b.id === badgeId)) {
+            newBadges.push({ id: badgeId, icon: TrophyBadgeIcon, description: `Victor against ${state.selectedOpponent.name}` });
+        }
+
 
         while (newXp >= 100) {
             newLevel += 1;
@@ -823,7 +840,7 @@ export default function PetProfilePage() {
             newHistory.unshift(`Leveled up to level ${newLevel}!`);
         }
         
-        setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory });
+        setPet({ ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory, badges: newBadges });
         toast({
             title: "Victory!",
             description: `You defeated ${state.selectedOpponent.name} and earned ${state.selectedOpponent.reward.xp} PTCN.`
