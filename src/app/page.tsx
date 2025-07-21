@@ -89,7 +89,7 @@ export default function Home() {
           </CardFooter>
         </Card>
       </div>
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-6xl">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl">
         <Card>
           <CardHeader>
             <CardTitle>Item Shop</CardTitle>
