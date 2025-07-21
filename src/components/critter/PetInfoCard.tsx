@@ -1,4 +1,12 @@
-
+/**
+ * @fileoverview This component displays the primary information about a pet.
+ * It includes the pet's name, species, level, image, and current balance of PetCoin (PTCN).
+ * It also shows the pet's current XP progress towards the next level and displays any earned badges.
+ *
+ * @param {PetInfoCardProps} props - The props for the component.
+ * @param {PetType} props.pet - The pet data object.
+ * @returns {JSX.Element} The rendered card component.
+ */
 'use client';
 
 import {

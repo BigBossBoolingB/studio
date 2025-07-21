@@ -1,4 +1,9 @@
-
+/**
+ * @fileoverview The home page of the CritterCraft Companion App.
+ * This page serves as the main entry point for users, providing navigation to the
+ * core features of the application such as viewing and creating pets, visiting the
+ * item shop, and participating in governance.
+ */
 import { Button } from "@/components/ui/button";
 import {
   Card,

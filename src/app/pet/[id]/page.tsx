@@ -1,4 +1,17 @@
-
+/**
+ * @fileoverview This file defines the main pet profile page.
+ * It serves as the central hub for all interactions with a specific pet.
+ * This page fetches pet data, manages its state over time (e.g., status decay),
+ * and handles all user interactions like feeding, playing, battling, training, and chatting.
+ * It integrates multiple AI flows to create a dynamic and responsive experience.
+ *
+ * @see PetInfoCard for basic pet information display.
+ * @see PetStatusCard for displaying and interacting with pet's needs.
+ * @see PetChatCard for the AI-powered chat interface.
+ * @see PetBattleArenaCard for the battling gameplay loop.
+ * @see PetTrainingGymCard for the training gameplay loop.
+ * @see PetJobsCard for the economic/job gameplay loop.
+ */
 'use client';
 
 import {

@@ -1,4 +1,18 @@
-
+/**
+ * @fileoverview A component that provides the UI for the Battle Arena feature.
+ * It allows users to select an opponent and initiate a battle. It handles
+ * the display of the battle in progress, the results, and the final outcome.
+ *
+ * @param {PetBattleArenaCardProps} props - The props for the component.
+ * @param {OpponentType[]} props.opponents - An array of possible opponents.
+ * @param {OpponentType | null} props.selectedOpponent - The currently selected opponent.
+ * @param {(opponent: OpponentType | null) => void} props.onSelectOpponent - Callback to select an opponent.
+ * @param {boolean} props.isBattling - Flag indicating if a battle is in progress.
+ * @param {BattleOutput | null} props.battleResult - The result of the completed battle.
+ * @param {() => void} props.onFinishBattle - Callback to handle the conclusion of the battle.
+ * @param {string} props.battleEnvironment - The environment where the battle takes place.
+ * @returns {JSX.Element} The rendered card component.
+ */
 'use client';
 
 import {
