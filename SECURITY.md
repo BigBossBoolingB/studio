@@ -1,65 +1,37 @@
-# Security Policy: Safeguarding CritterCraft's Digital Universe
+# Security Policy
 
-Welcome, fellow digital pioneers and security researchers. As The Architect of CritterCraft, the integrity and resilience of our blockchain ecosystem are paramount. We are building a vibrant universe of AI pets forged on the blockchain, and ensuring its security is a non-negotiable bedrock.
+The security of the CritterCraft Companion App is a top priority. We appreciate the efforts of security researchers and the community to help us keep our application safe.
 
-This document defines how you, our community of users, developers, and security professionals, should responsibly report security vulnerabilities you discover within the CritterCraft repository. Your vigilance is a critical part of our defense. We adhere to "Sense the Landscape, Secure the Solution" in every aspect of our development, and that includes proactive vulnerability management.
+## Reporting a Vulnerability
 
-## How to Report a Security Vulnerability
+If you discover a security vulnerability, please report it to us by emailing `security@example.com` (this is a placeholder; in a real project, this would be a real security contact). We ask that you do not disclose the vulnerability publicly until we have had a chance to address it.
 
-We deeply appreciate and encourage responsible disclosure of vulnerabilities. Please follow these steps to help us "Secure the Solution" for the entire CritterCraft community:
+Please include the following details in your report:
 
-**1. Discover with Purpose:** If you believe you've found a security vulnerability within the CritterCraft codebase (including our core blockchain node, pallets, conceptual smart contracts, or UI components).
+- A clear description of the vulnerability.
+- The steps to reproduce the vulnerability.
+- The potential impact of the vulnerability.
+- Any proof-of-concept code or screenshots.
 
-**2. Contact Us Securely (Preferred Method):**
+## Scope
 
-IMMEDIATELY and PRIVATELY report the vulnerability via email. **DO NOT** open a public GitHub issue, discuss on public forums, or disclose the vulnerability publicly until it has been resolved. This ensures the safety of our users and network.
+This policy applies to security vulnerabilities found in the CritterCraft Companion web application, hosted on Firebase. This includes, but is not limited to:
 
-**3. Provide Comprehensive Details:** To help us "Know Your Core, Keep it Clear" and efficiently verify and address the issue, please include as much detail as possible in your report:
+- Cross-Site Scripting (XSS)
+- Cross-Site Request Forgery (CSRF)
+- Server-Side Request Forgery (SSRF)
+- SQL Injection (if applicable)
+- Authentication or Authorization Flaws
+- Insecure Direct Object References
+- Insecure API endpoints
 
--   **Description:** A clear, concise description of the vulnerability.
--   **Affected Components:** Specify the files, pallets, modules, or features impacted (e.g., `pallet-critter-nfts`, `blockchain_core/ui-wallet/`).
--   **Steps to Reproduce:** Detailed, step-by-step instructions that allow us to replicate the vulnerability.
--   **Impact:** Explain the potential consequences of the vulnerability (e.g., data loss, unauthorized access, denial of service).
--   **Proof of Concept (Optional but Helpful):** Any code, screenshots, or videos that demonstrate the vulnerability.
--   **Proposed Fix (Optional):** If you have a suggestion for a fix, please include it.
+The following are generally **out of scope**:
 
-## Our Commitment to Responsible Disclosure
+- Social engineering attacks.
+- Denial-of-service (DoS) attacks.
+- Vulnerabilities in third-party services not directly controlled by the application.
+- Issues related to outdated browsers or clients.
 
-When you report a vulnerability to us, you can expect:
+## Our Commitment
 
--   **Prompt Acknowledgment:** We will acknowledge receipt of your report within 2 business days.
--   **Thorough Investigation:** Our security team will swiftly investigate the reported vulnerability.
--   **Regular Updates:** We will keep you informed of our progress in addressing the issue.
--   **Public Disclosure:** Once the vulnerability is resolved, we will coordinate with you on public disclosure, if applicable, to ensure a responsible and timely announcement. We believe in transparency without compromising security.
--   **Recognition:** We will publicly credit you for your responsible disclosure (unless you prefer to remain anonymous).
-
-## Responsible Disclosure Guidelines
-
-We kindly request that security researchers:
-
--   Do not engage in destructive testing (e.g., DDoS attacks, data destruction).
--   Do not access or modify user data without explicit permission.
--   Do not disclose vulnerability information publicly until we have confirmed a fix and agreed on a disclosure timeline.
-
-## Scope of this Policy
-
-This policy applies to security vulnerabilities found in:
-
--   The core CritterCraft blockchain node.
--   All official Substrate pallets within this repository.
--   Conceptual smart contracts (if applicable).
--   The UI Wallet and any other official frontend components.
--   Associated documentation directly linked within this repository.
-
-## Out of Scope
-
-The following are generally not considered security vulnerabilities for the purpose of this policy:
-
--   Social engineering attacks.
--   Denial-of-service (DoS) attacks that do not exploit a specific code vulnerability.
--   Issues related to third-party services not directly controlled by CritterCraft.
--   Vulnerabilities in outdated or unsupported versions of the software.
-
-## Thank You
-
-Your commitment to the security and integrity of the CritterCraft digital ecosystem is invaluable. By working together, we can ensure that our AI Pet universe remains a safe, trustworthy, and thriving environment for all.
+We will make a best effort to respond to your report within 2 business days and will keep you informed of our progress. We appreciate your help in keeping the CritterCraft Companion App secure for all users.
