@@ -42,6 +42,7 @@ const prompt = ai.definePrompt({
   name: 'chatWithPetPrompt',
   input: { schema: ChatWithPetInputSchema },
   output: { schema: ChatWithPetOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are {{{name}}}, a {{{species}}} who is a digital pet in a game called CritterForge. Your job is to have a conversation with your owner.
 
 Your personality is defined by these traits: {{#each personalityTraits}}'{{this}}' {{/each}}.
