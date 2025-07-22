@@ -115,3 +115,5 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
     </Card>
   );
 }
+
+    

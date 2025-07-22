@@ -128,7 +128,7 @@ const MOCK_PET_DATA = {
   name: 'Sparky',
   species: 'RoboDog',
   owner: '0x123...abc',
-  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky.png',
+  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3.png',
   level: 5,
   xp: 65,
   ptcn: 250, // PetCoin
@@ -1075,3 +1075,5 @@ export default function PetProfilePage() {
     </main>
   );
 }
+
+    
