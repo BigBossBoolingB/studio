@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview This file defines the main pet profile page.
  * It serves as the central hub for all interactions with a specific pet.
@@ -127,7 +128,7 @@ const MOCK_PET_DATA = {
   name: 'Sparky',
   species: 'RoboDog',
   owner: '0x123...abc',
-  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v2-sparky.png',
+  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v3-sparky.png',
   level: 5,
   xp: 65,
   ptcn: 250, // PetCoin
@@ -1074,5 +1075,7 @@ export default function PetProfilePage() {
     </main>
   );
 }
+
+    
 
     
