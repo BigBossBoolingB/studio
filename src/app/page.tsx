@@ -16,59 +16,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useBiconomy } from "@/hooks/useBiconomy";
-import { PawPrint, Store, Vote, LogIn, LogOut } from "lucide-react";
+import { PawPrint, Store, Vote } from "lucide-react";
 import Link from "next/link";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-
 
 export default function Home() {
-  const { login, logout, isLoggedIn, userInfo, address } = useBiconomy();
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-24 space-y-8">
-      <div className="absolute top-8 right-8">
-          {isLoggedIn ? (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="flex items-center gap-2">
-                   <Avatar className="h-6 w-6">
-                        <AvatarImage src={userInfo?.avatar} />
-                        <AvatarFallback>{userInfo?.name?.charAt(0) ?? 'U'}</AvatarFallback>
-                    </Avatar>
-                  {userInfo?.name}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="flex flex-col items-start gap-1">
-                    <span className="text-xs text-muted-foreground">Address</span>
-                    <span className="text-xs font-mono">{address}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout}>
-                  <LogOut className="mr-2" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          ) : (
-            <Button onClick={login}>
-              <LogIn className="mr-2" />
-              Login
-            </Button>
-          )}
-      </div>
-
       <div className="text-center">
         <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl md:text-6xl">
           Welcome to CritterCraft Companion!

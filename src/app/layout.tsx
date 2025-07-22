@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { BiconomyProvider } from "@/hooks/useBiconomy";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -23,10 +22,8 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${spaceGrotesk.variable} dark`}>
       <body className="font-sans">
-        <BiconomyProvider>
-          {children}
-          <Toaster />
-        </BiconomyProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   );

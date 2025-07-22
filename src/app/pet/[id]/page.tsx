@@ -36,7 +36,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote, LogOut } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -50,16 +50,6 @@ import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
 import { PetTransferCard } from '@/components/critter/PetTransferCard';
 import { PetDayCareCard, DayCareServiceType } from '@/components/critter/PetDayCareCard';
-import { useBiconomy } from '@/hooks/useBiconomy';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -321,11 +311,10 @@ export default function PetProfilePage() {
 
   const id = params.id as string;
   const { toast } = useToast();
-  const { logout, isLoggedIn, userInfo, address } = useBiconomy();
   
   const getInitialPetData = () => {
     if (id === '1') {
-      return { ...MOCK_PET_DATA, owner: address || '0x...'};
+      return { ...MOCK_PET_DATA };
     }
     
     // For any other ID, we assume it's a newly created pet
@@ -347,7 +336,6 @@ export default function PetProfilePage() {
       id: id,
       name,
       species,
-      owner: address || '0x...',
       elementalAffinity: element,
       level: 1,
       xp: 0,
@@ -382,7 +370,7 @@ export default function PetProfilePage() {
 
   useEffect(() => {
     setPet(getInitialPetData());
-  }, [id, searchParams, address]);
+  }, [id, searchParams]);
 
 
   useEffect(() => {
@@ -1023,32 +1011,6 @@ export default function PetProfilePage() {
             </Link>
             </Button>
         </div>
-         {isLoggedIn && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="flex items-center gap-2">
-                   <Avatar className="h-6 w-6">
-                        <AvatarImage src={userInfo?.avatar} />
-                        <AvatarFallback>{userInfo?.name?.charAt(0) ?? 'U'}</AvatarFallback>
-                    </Avatar>
-                  {userInfo?.name}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem className="flex flex-col items-start gap-1">
-                    <span className="text-xs text-muted-foreground">Address</span>
-                    <span className="text-xs font-mono">{address}</span>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={logout}>
-                  <LogOut className="mr-2" />
-                  Logout
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
       </header>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
