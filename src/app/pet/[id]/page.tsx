@@ -127,7 +127,7 @@ const MOCK_PET_DATA = {
   name: 'Sparky',
   species: 'RoboDog',
   owner: '0x123...abc',
-  image: 'https://placehold.co/400x400.png',
+  image: 'https://storage.googleapis.com/genkit-assets/critter-craft/v1-sparky.png',
   level: 5,
   xp: 65,
   ptcn: 250, // PetCoin
@@ -181,7 +181,7 @@ const MOCK_OPPONENTS = [
         attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 5, charisma: 2 },
         personalityTraits: ['Aggressive'],
         reward: { xp: 25 },
-        image: 'https://placehold.co/100x100.png',
+        image: 'https://storage.googleapis.com/genkit-assets/critter-craft/v1-drone.png',
         dataAiHint: 'security robot',
     },
     {
@@ -192,7 +192,7 @@ const MOCK_OPPONENTS = [
         attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12, charisma: 14 },
         personalityTraits: ['Timid'],
         reward: { xp: 50 },
-        image: 'https://placehold.co/100x100.png',
+        image: 'https://storage.googleapis.com/genkit-assets/critter-craft/v1-byte.png',
         dataAiHint: 'pixel cat',
     },
     {
@@ -203,7 +203,7 @@ const MOCK_OPPONENTS = [
         attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20, charisma: 5 },
         personalityTraits: ['Sturdy'],
         reward: { xp: 100 },
-        image: 'https://placehold.co/100x100.png',
+        image: 'https://storage.googleapis.com/genkit-assets/critter-craft/v1-goliath.png',
         dataAiHint: 'rock golem',
     },
 ];

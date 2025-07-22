@@ -30,7 +30,7 @@ export async function generatePetImage(
 ): Promise<GeneratePetImageOutput> {
   const { media } = await ai.generate({
     model: 'googleai/gemini-2.0-flash-preview-image-generation',
-    prompt: `A digital pet for a game, sticker style, cute, full body, plain background. The pet should be: ${input.description}`,
+    prompt: `A 3D render of a digital pet for a game, cinematic lighting, high detail, cute, full body, plain background. The pet should be: ${input.description}`,
     config: {
       responseModalities: ['TEXT', 'IMAGE'],
     },
