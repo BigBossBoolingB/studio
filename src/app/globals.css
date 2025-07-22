@@ -30,7 +30,7 @@
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
     --sidebar-primary: 240 5.9% 10%;
@@ -41,25 +41,25 @@
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
   .dark {
-    --background: 240 10% 4%; /* Very dark blue */
-    --foreground: 240 5% 95%;
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
     --card: 240 10% 8%;
-    --card-foreground: 240 5% 95%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 240 5% 95%;
-    --primary: 320 100% 65%; /* Neon Pink/Magenta */
-    --primary-foreground: 320 50% 10%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 310 100% 65%;
+    --primary-foreground: 310 40% 10%;
     --secondary: 240 10% 12%;
-    --secondary-foreground: 240 5% 95%;
+    --secondary-foreground: 0 0% 98%;
     --muted: 240 10% 12%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 180 100% 50%; /* Neon Cyan */
+    --muted-foreground: 0 0% 62.8%;
+    --accent: 180 100% 50%;
     --accent-foreground: 180 50% 10%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
     --border: 240 10% 12%;
     --input: 240 10% 12%;
-    --ring: 320 100% 65%;
+    --ring: 310 100% 65%;
     --chart-1: 220 70% 50%;
     --chart-2: 160 60% 45%;
     --chart-3: 30 80% 55%;
@@ -73,6 +73,10 @@
     --sidebar-accent-foreground: 240 4.8% 95.9%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 217.2 91.2% 59.8%;
+
+    /* Futuristic UI Additions */
+    --glow-primary: 0 0 8px hsl(var(--primary) / 0.75);
+    --glow-accent: 0 0 8px hsl(var(--accent) / 0.75);
   }
 }
 
@@ -83,5 +87,23 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Space Grotesk', sans-serif;
+  }
+}
+
+@layer components {
+  .glowing-border {
+    @apply border border-transparent;
+    background: 
+      linear-gradient(to right, hsl(var(--card)), hsl(var(--card))) padding-box,
+      linear-gradient(120deg, hsl(var(--primary)/.5), hsl(var(--accent)/.5)) border-box;
+  }
+
+  .glowing-border-hover {
+    @apply transition-all duration-300;
+  }
+  
+  .glowing-border-hover:hover {
+     box-shadow: var(--glow-primary);
+     border-color: hsl(var(--primary) / 0.5);
   }
 }

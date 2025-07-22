@@ -1,4 +1,3 @@
-
 /**
  * @fileoverview This file defines the main pet profile page.
  * It serves as the central hub for all interactions with a specific pet.
@@ -991,6 +990,7 @@ export default function PetProfilePage() {
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
       <header className="mb-6 flex justify-between items-center gap-4">
+        <div/>
         <div className="flex gap-4">
             <Button asChild variant="outline">
                 <Link href="/shop">

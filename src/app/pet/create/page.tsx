@@ -25,10 +25,11 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { generatePetImage } from '@/ai/flows/generate-pet-image-flow';
 import { generateLogo } from '@/ai/flows/generate-logo-flow';
-import { Sparkles, Loader, Dices, ImagePlus, Combine } from 'lucide-react';
+import { Sparkles, Loader, Dices, ImagePlus, Combine, Home } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { generateSlug } from 'random-word-slugs';
+import Link from 'next/link';
 
 const speciesOptions = [
   'RoboDog',
@@ -145,12 +146,15 @@ export default function CreatePetPage() {
         return;
     }
 
+    // Ensure we start from the original image before applying a logo
+    const baseImageSrc = originalPetImage.current || selectedPetImage;
+
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const petImg = new window.Image();
-    petImg.src = originalPetImage.current || selectedPetImage;
+    petImg.src = baseImageSrc;
     
     await new Promise(resolve => petImg.onload = resolve);
 
@@ -166,7 +170,7 @@ export default function CreatePetPage() {
     const logoSize = canvas.width * 0.25; // Logo will be 25% of the image width
     const margin = canvas.width * 0.05; // 5% margin
 
-    let x, y = margin;
+    let x = margin, y = margin;
     if (logoPosition === 'top-left') {
         x = margin;
     } else { // top-right
@@ -177,6 +181,7 @@ export default function CreatePetPage() {
     setSelectedPetImage(canvas.toDataURL('image/png'));
     toast({ title: "Logo applied!" });
   }
+
 
   const handleMint = () => {
     if (!selectedPetImage) {
@@ -215,213 +220,175 @@ export default function CreatePetPage() {
 
   const handleSelectPetImage = (imgSrc: string) => {
     setSelectedPetImage(imgSrc);
-    originalPetImage.current = imgSrc;
-    // If a logo is already selected, re-apply it
-    if (selectedLogo && logoPosition !== 'none') {
-        applyLogoToImage();
-    }
+    originalPetImage.current = imgSrc; // Store the clean version
+    // Reset logo application state
+    setSelectedLogo(null);
+    setLogoPosition('none');
   }
 
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-4 md:p-8">
-      <Card className="w-full max-w-4xl">
-          <CardHeader>
-            <div className="flex justify-between items-start">
-                <div>
-                    <CardTitle>Create a New Critter</CardTitle>
+    <main className="container mx-auto p-4 md:p-8">
+      <header className="mb-6 flex justify-between items-center">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tighter">Create a New Critter</h1>
+          <p className="text-muted-foreground">
+            Use AI to design and mint your unique digital companion.
+          </p>
+        </div>
+         <Button asChild variant="outline">
+            <Link href="/">
+                <Home className="mr-2" />
+                Back to Home
+            </Link>
+        </Button>
+      </header>
+
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+
+        {/* Form Section */}
+        <div className="lg:col-span-2 space-y-6">
+            <Card className="glowing-border">
+                <CardHeader>
+                    <CardTitle>1. Design Your Pet</CardTitle>
                     <CardDescription>
-                    Describe your new companion and our AI will bring it to life!
+                        Fill in the details and our AI will generate image options.
                     </CardDescription>
-                </div>
-                <Button type="button" variant="outline" onClick={handleRandomize} disabled={isLoading}>
-                    <Dices className="mr-2"/>
-                    Feeling Lucky?
-                </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Pet Creation Side */}
-            <div className="space-y-4">
-                <CardTitle className="text-xl border-b pb-2">1. Design Your Pet</CardTitle>
-                 <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input
-                        id="name"
-                        placeholder="e.g., Sparky, Luna, Moss"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                        disabled={isLoading}
-                    />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                     <div className="space-y-2">
+                        <Label htmlFor="name">Name</Label>
+                        <Input id="name" placeholder="e.g., Sparky, Luna, Moss" value={name} onChange={(e) => setName(e.target.value)} required disabled={isLoading}/>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="species">Species</Label>
-                        <Select onValueChange={setSpecies} value={species} required disabled={isLoading}>
-                        <SelectTrigger id="species">
-                            <SelectValue placeholder="Select a species..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {speciesOptions.map((opt) => (
-                            <SelectItem key={opt} value={opt}>
-                                {opt}
-                            </SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="species">Species</Label>
+                            <Select onValueChange={setSpecies} value={species} required disabled={isLoading}>
+                                <SelectTrigger id="species"><SelectValue placeholder="Select..." /></SelectTrigger>
+                                <SelectContent>{speciesOptions.map((opt) => (<SelectItem key={opt} value={opt}>{opt}</SelectItem>))}</SelectContent>
+                            </Select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="element">Element</Label>
+                            <Select onValueChange={setElement} value={element} required disabled={isLoading}>
+                                <SelectTrigger id="element"><SelectValue placeholder="Select..." /></SelectTrigger>
+                                <SelectContent>{elementOptions.map((opt) => (<SelectItem key={opt} value={opt}>{opt}</SelectItem>))}</SelectContent>
+                            </Select>
+                        </div>
                     </div>
                     <div className="space-y-2">
-                        <Label htmlFor="element">Elemental Affinity</Label>
-                        <Select onValueChange={setElement} value={element} required disabled={isLoading}>
-                        <SelectTrigger id="element">
-                            <SelectValue placeholder="Select an element..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {elementOptions.map((opt) => (
-                            <SelectItem key={opt} value={opt}>
-                                {opt}
-                            </SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
+                        <Label htmlFor="description">Description Prompt</Label>
+                        <Textarea id="description" placeholder="A fluffy red panda with a tiny wizard hat..." value={description} onChange={(e) => setDescription(e.target.value)} required disabled={isLoading} rows={3}/>
                     </div>
-                    </div>
-                    <div className="space-y-2">
-                    <Label htmlFor="description">Description</Label>
-                    <Textarea
-                        id="description"
-                        placeholder="e.g., A fluffy red panda with a tiny wizard hat, a cybernetic cat with glowing blue stripes, a small rock that is also a frog..."
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        required
-                        disabled={isLoading}
-                        rows={3}
-                    />
-                    </div>
-                    <Button type="button" className="w-full" disabled={isGeneratingPet || !canGeneratePet} onClick={() => handleGeneratePet()}>
-                    {isGeneratingPet ? (
-                        <Loader className="animate-spin mr-2" />
-                    ) : (
-                        <Sparkles className="mr-2" />
-                    )}
-                    Generate Pet Image ({MAX_PET_GENERATIONS - petGenerationCount} left)
+                </CardContent>
+                <CardFooter className="flex gap-2">
+                     <Button type="button" className="w-full" disabled={isGeneratingPet || !canGeneratePet} onClick={() => handleGeneratePet()}>
+                        {isGeneratingPet ? <Loader className="animate-spin" /> : <Sparkles />}
+                        Generate Pet ({MAX_PET_GENERATIONS - petGenerationCount} left)
                     </Button>
-                    { generatedPetImages.length > 0 && (
-                        <div className="space-y-2 pt-4">
-                            <Label>Select Your Favorite Pet Image</Label>
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                    <Button type="button" variant="outline" onClick={handleRandomize} disabled={isLoading}>
+                        <Dices/>
+                    </Button>
+                </CardFooter>
+            </Card>
+            
+             <Card className="glowing-border">
+                <CardHeader>
+                    <CardTitle>2. Add a Logo</CardTitle>
+                    <CardDescription>Optionally generate and apply a logo to your pet.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="logo-description">Logo Description</Label>
+                        <Input id="logo-description" placeholder="e.g., a fiery phoenix" value={logoDescription} onChange={(e) => setLogoDescription(e.target.value)} disabled={isLoading}/>
+                    </div>
+                    {selectedLogo && selectedPetImage && (
+                        <div className="space-y-2">
+                            <Label>Logo Position</Label>
+                            <RadioGroup value={logoPosition} onValueChange={setLogoPosition} className="flex gap-4">
+                                <Label htmlFor="pos-none" className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="none" id="pos-none"/> None</Label>
+                                <Label htmlFor="pos-tl" className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="top-left" id="pos-tl"/> Top Left</Label>
+                                <Label htmlFor="pos-tr" className="flex items-center gap-2 cursor-pointer"><RadioGroupItem value="top-right" id="pos-tr"/> Top Right</Label>
+                            </RadioGroup>
+                        </div>
+                    )}
+                </CardContent>
+                 <CardFooter className="flex gap-2">
+                    <Button type="button" className="w-full" disabled={isGeneratingLogo || !canGenerateLogo} onClick={() => handleGenerateLogo()}>
+                        {isGeneratingLogo ? <Loader className="animate-spin" /> : <ImagePlus />}
+                        Generate Logo ({MAX_LOGO_GENERATIONS - logoGenerationCount} left)
+                    </Button>
+                     <Button type="button" variant="outline" onClick={applyLogoToImage} disabled={!selectedPetImage || !selectedLogo}>
+                        <Combine />
+                        Apply
+                    </Button>
+                </CardFooter>
+            </Card>
+
+        </div>
+
+        {/* Preview Section */}
+        <div className="lg:col-span-3">
+             <Card className="sticky top-8">
+                <CardHeader>
+                    <CardTitle>3. Preview and Mint</CardTitle>
+                    <CardDescription>Select your favorite generations and mint your new critter!</CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                        <Label>Pet Image Options</Label>
+                        {generatedPetImages.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-4">
                                 {generatedPetImages.map((imgSrc, index) => (
-                                <div key={index} className="relative">
-                                    <Image
-                                        src={imgSrc}
-                                        alt={`Generated Pet ${index + 1}`}
-                                        width={200}
-                                        height={200}
+                                    <Image key={index} src={imgSrc} alt={`Generated Pet ${index + 1}`} width={200} height={200}
                                         className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${originalPetImage.current === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
                                         onClick={() => handleSelectPetImage(imgSrc)}
-                                        />
-                                </div>
+                                    />
                                 ))}
                             </div>
-                        </div>
-                    )}
-            </div>
-
-            {/* Logo Creation Side */}
-            <div className="space-y-4">
-                <CardTitle className="text-xl border-b pb-2">2. Add a Logo (Optional)</CardTitle>
-                <div className="space-y-2">
-                    <Label htmlFor="logo-description">Logo Description</Label>
-                    <Input
-                        id="logo-description"
-                        placeholder="e.g., a fiery phoenix, a shield with a star"
-                        value={logoDescription}
-                        onChange={(e) => setLogoDescription(e.target.value)}
-                        disabled={isLoading}
-                    />
-                </div>
-                <Button type="button" className="w-full" disabled={isGeneratingLogo || !canGenerateLogo} onClick={() => handleGenerateLogo()}>
-                    {isGeneratingLogo ? <Loader className="animate-spin mr-2" /> : <ImagePlus className="mr-2" />}
-                    Generate Logo ({MAX_LOGO_GENERATIONS - logoGenerationCount} left)
-                </Button>
-
-                { generatedLogos.length > 0 && (
-                    <div className="space-y-2 pt-4">
-                        <Label>Select Your Logo</Label>
-                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                            {generatedLogos.map((imgSrc, index) => (
-                               <div key={index} className="relative">
-                                 <Image
-                                    src={imgSrc}
-                                    alt={`Generated Logo ${index + 1}`}
-                                    width={100}
-                                    height={100}
-                                    className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${selectedLogo === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
-                                    onClick={() => setSelectedLogo(imgSrc)}
+                        ) : (
+                             <div className="aspect-square bg-muted rounded-lg flex items-center justify-center col-span-2">
+                                <p className="text-muted-foreground text-center text-sm p-4">Your generated pet images will appear here.</p>
+                            </div>
+                        )}
+                         <Label>Logo Options</Label>
+                         {generatedLogos.length > 0 ? (
+                            <div className="grid grid-cols-4 gap-2">
+                                {generatedLogos.map((imgSrc, index) => (
+                                    <Image key={index} src={imgSrc} alt={`Generated Logo ${index + 1}`} width={100} height={100}
+                                        className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${selectedLogo === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
+                                        onClick={() => setSelectedLogo(imgSrc)}
                                     />
-                               </div>
-                            ))}
-                        </div>
+                                ))}
+                            </div>
+                         ) : (
+                              <div className="aspect-video bg-muted rounded-lg flex items-center justify-center col-span-4">
+                                <p className="text-muted-foreground text-center text-sm p-4">Your generated logos will appear here.</p>
+                            </div>
+                         )}
                     </div>
-                 )}
 
-                {selectedLogo && (
-                    <div className="space-y-2 pt-4">
-                        <Label>Logo Position</Label>
-                         <RadioGroup value={logoPosition} onValueChange={setLogoPosition} className="flex gap-4">
-                            <Label htmlFor="pos-none" className="flex items-center gap-2 cursor-pointer">
-                                <RadioGroupItem value="none" id="pos-none"/>
-                                None
-                            </Label>
-                             <Label htmlFor="pos-tl" className="flex items-center gap-2 cursor-pointer">
-                                <RadioGroupItem value="top-left" id="pos-tl"/>
-                                Top Left
-                            </Label>
-                             <Label htmlFor="pos-tr" className="flex items-center gap-2 cursor-pointer">
-                                <RadioGroupItem value="top-right" id="pos-tr"/>
-                                Top Right
-                            </Label>
-                        </RadioGroup>
-                        <Button type="button" variant="outline" className="w-full" onClick={applyLogoToImage} disabled={!selectedPetImage}>
-                            <Combine className="mr-2" />
-                            Apply Logo
-                        </Button>
-                    </div>
-                )}
-            </div>
-
-          </CardContent>
-          <CardFooter className="flex-col gap-4 pt-6">
-                <CardTitle className="text-xl border-b pb-2 w-full">3. Mint Your Critter</CardTitle>
-                <div className="flex w-full items-center gap-4 p-4 border rounded-lg">
-                    <div className="w-1/3">
-                        <p className="text-sm font-bold mb-2">Final Image:</p>
+                    <div className="space-y-4">
+                        <Label className="text-center block">Final Preview</Label>
                         {selectedPetImage ? (
-                            <Image
-                                src={selectedPetImage}
-                                alt="Final Pet"
-                                width={200}
-                                height={200}
-                                className="rounded-lg w-full aspect-square object-cover shadow-md"
-                            />
+                            <Image src={selectedPetImage} alt="Final Pet" width={400} height={400} className="rounded-lg w-full aspect-square object-cover shadow-md" />
                         ) : (
                             <div className="w-full aspect-square bg-muted rounded-lg flex items-center justify-center">
-                                <p className="text-muted-foreground text-center text-sm">Select a pet image</p>
+                                <p className="text-muted-foreground text-center text-sm p-4">Select a pet image to see a preview.</p>
                             </div>
                         )}
                     </div>
-                    <div className="w-2/3">
-                        <Button type="button" onClick={handleMint} className="w-full" variant="secondary" disabled={!selectedPetImage || isLoading}>
-                            Mint Your Pet
-                        </Button>
-                        <p className="text-xs text-muted-foreground mt-2">This will finalize your pet's appearance and create it in the world of CritterCraft!</p>
-                    </div>
-                </div>
-          </CardFooter>
-      </Card>
+
+                </CardContent>
+                <CardFooter>
+                    <Button type="button" onClick={handleMint} className="w-full" size="lg" disabled={!selectedPetImage || isLoading}>
+                        Mint Your Pet
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+
+      </div>
     </main>
   );
 }
-
-    
