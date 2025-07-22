@@ -1,6 +1,7 @@
+
 'use server';
 /**
- * @fileOverview An AI flow to suggest personality traits for a CritterCraft pet based on its detailed history.
+ * @fileOverview An AI flow to suggest personality traits for a CritterForge pet based on its detailed history.
  *
  * - suggestTraits - A function that suggests new personality traits based on pet history.
  * - SuggestTraitsInput - The input type for the suggestTraits function.
@@ -59,7 +60,7 @@ const prompt = ai.definePrompt({
   name: 'suggestTraitsPrompt',
   input: { schema: SuggestTraitsInputSchema },
   output: { schema: SuggestTraitsOutputSchema },
-  prompt: `You are an AI Personality Engine for a game called CritterCraft. Your job is to analyze a pet's history and suggest new personality traits that reflect its experiences.
+  prompt: `You are an AI Personality Engine for a game called CritterForge. Your job is to analyze a pet's history and suggest new personality traits that reflect its experiences.
 
 The pet's species is: {{{species}}}.
 Its current personality traits are: {{#each currentTraits}}'{{this}}' {{/each}}.

@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow for conversing with a virtual pet.
@@ -41,7 +42,7 @@ const prompt = ai.definePrompt({
   name: 'chatWithPetPrompt',
   input: { schema: ChatWithPetInputSchema },
   output: { schema: ChatWithPetOutputSchema },
-  prompt: `You are {{{name}}}, a {{{species}}} who is a digital pet in a game called CritterCraft. Your job is to have a conversation with your owner.
+  prompt: `You are {{{name}}}, a {{{species}}} who is a digital pet in a game called CritterForge. Your job is to have a conversation with your owner.
 
 Your personality is defined by these traits: {{#each personalityTraits}}'{{this}}' {{/each}}.
 Let these traits guide how you respond. For example, a 'Curious' pet might ask lots of questions, a 'Grumpy' pet might be sarcastic, and a 'Loyal' pet will be very affectionate.

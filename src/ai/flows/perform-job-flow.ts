@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow for simulating a pet performing a job.
@@ -58,7 +59,7 @@ const prompt = ai.definePrompt({
   name: 'performJobPrompt',
   input: { schema: PerformJobInputSchema },
   output: { schema: PerformJobOutputSchema },
-  prompt: `You are a job supervisor for a game called CritterCraft. Your job is to describe a pet's performance at a job and calculate its earnings.
+  prompt: `You are a job supervisor for a game called CritterForge. Your job is to describe a pet's performance at a job and calculate its earnings.
 
 The pet is {{{name}}}, a {{{species}}}.
 Personality: {{#each personalityTraits}}'{{this}}' {{/each}}.

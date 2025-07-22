@@ -10,7 +10,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "CritterCraft Companion",
+  title: "CritterForge Companion",
   description: "Manage your digital pets with AI",
 };
 

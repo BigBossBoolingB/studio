@@ -103,7 +103,7 @@ const prompt = ai.definePrompt({
   input: { schema: BattleInputSchema },
   output: { schema: BattleOutputSchema },
   model: 'googleai/gemini-1.5-flash-latest',
-  prompt: `You are a battle commentator for a game called CritterCraft. Your job is to create an exciting, turn-by-turn narrative for a fight between two critters.
+  prompt: `You are a battle commentator for a game called CritterForge. Your job is to create an exciting, turn-by-turn narrative for a fight between two critters.
 
 The battle is taking place in the following environment: {{{environment}}}. This environment may give an advantage or disadvantage to certain types of critters.
 

@@ -60,7 +60,7 @@ export default function GovernancePage() {
             Governance Portal
           </h1>
           <p className="mt-2 text-muted-foreground md:text-xl">
-            Shape the future of the CritterCraft ecosystem.
+            Shape the future of the CritterForge ecosystem.
           </p>
         </div>
         <Button asChild variant="outline">
@@ -123,7 +123,7 @@ export default function GovernancePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="text-primary" />
-                CritterCraft Council
+                CritterForge Council
               </CardTitle>
               <CardDescription>The elected body that helps guide the ecosystem.</CardDescription>
             </CardHeader>
@@ -148,7 +148,7 @@ export default function GovernancePage() {
                   <Rocket className="text-primary" />
                   Parachain Crowdloan
                 </CardTitle>
-                <CardDescription>Help CritterChain secure a spot on the main network!</CardDescription>
+                <CardDescription>Help ForgeChain secure a spot on the main network!</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">

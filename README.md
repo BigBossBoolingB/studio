@@ -1,6 +1,6 @@
-# CritterCraft Companion App
+# CritterForge Companion App
 
-Welcome to the CritterCraft Companion App! This is a feature-rich web application built with Next.js that serves as a user-facing interface for the CritterCraft digital pet ecosystem. It allows users to create, manage, train, and battle their digital pets, participate in the economy, and engage with community governance.
+Welcome to the CritterForge Companion App! This is a feature-rich web application built with Next.js that serves as a user-facing interface for the CritterForge digital pet ecosystem. It allows users to create, manage, train, and battle their digital pets, participate in the economy, and engage with community governance.
 
 The application leverages AI-powered flows via Google Gemini to generate dynamic content, from pet images and personality traits to battle narratives and chat responses.
 

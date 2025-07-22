@@ -1,6 +1,6 @@
 # Security Policy
 
-The security of the CritterCraft Companion App is a top priority. We appreciate the efforts of security researchers and the community to help us keep our application safe.
+The security of the CritterForge Companion App is a top priority. We appreciate the efforts of security researchers and the community to help us keep our application safe.
 
 ## Reporting a Vulnerability
 
@@ -15,7 +15,7 @@ Please include the following details in your report:
 
 ## Scope
 
-This policy applies to security vulnerabilities found in the CritterCraft Companion web application, hosted on Firebase. This includes, but is not limited to:
+This policy applies to security vulnerabilities found in the CritterForge Companion web application, hosted on Firebase. This includes, but is not limited to:
 
 - Cross-Site Scripting (XSS)
 - Cross-Site Request Forgery (CSRF)
@@ -34,4 +34,4 @@ The following are generally **out of scope**:
 
 ## Our Commitment
 
-We will make a best effort to respond to your report within 2 business days and will keep you informed of our progress. We appreciate your help in keeping the CritterCraft Companion App secure for all users.
+We will make a best effort to respond to your report within 2 business days and will keep you informed of our progress. We appreciate your help in keeping the CritterForge Companion App secure for all users.

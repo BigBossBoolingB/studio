@@ -1,5 +1,6 @@
+
 /**
- * @fileoverview The home page of the CritterCraft Companion App.
+ * @fileoverview The home page of the CritterForge Companion App.
  * This page serves as the main entry point for users, providing navigation to the
  * core features of the application such as viewing and creating pets, visiting the
  * item shop, and participating in governance.
@@ -24,7 +25,7 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-12 space-y-12">
       <div className="text-center">
         <h1 className="text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl">
-          CritterCraft
+          CritterForge
         </h1>
         <p className="mt-4 text-muted-foreground md:text-xl">
           Your AI-powered guide to the digital pet universe.

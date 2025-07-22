@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview An AI flow for simulating a training session in a gym.
@@ -44,7 +45,7 @@ const prompt = ai.definePrompt({
   name: 'trainInGymPrompt',
   input: { schema: TrainInGymInputSchema },
   output: { schema: TrainInGymOutputSchema },
-  prompt: `You are a training coach for a game called CritterCraft. Your job is to describe a training session for a critter that results in them earning experience points (XP).
+  prompt: `You are a training coach for a game called CritterForge. Your job is to describe a training session for a critter that results in them earning experience points (XP).
 
 The critter's name is {{{name}}}, a Level {{{level}}} {{{species}}}.
 Stats: Str: {{{attributes.strength}}}, Agi: {{{attributes.agility}}}, Int: {{{attributes.intelligence}}}, Vit: {{{attributes.vitality}}}, Cha: {{{attributes.charisma}}}
