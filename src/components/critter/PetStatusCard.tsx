@@ -13,6 +13,7 @@ import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Heart, Utensils, Zap, Sparkles, Users } from 'lucide-react';
 import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
+import Image from 'next/image';
 
 interface PetStatusCardProps {
   status: PetType['status'];
@@ -37,6 +38,11 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
   const toyItem = findBestItem('toy');
   const groomingItem = findBestItem('grooming');
   const socialItem = findBestItem('social');
+
+  const renderButtonIcon = (item: InventoryItemType | undefined) => {
+    if (!item) return null;
+    return <Image src={item.image} alt={item.name} width={16} height={16} className="mr-2 object-contain" />
+  }
 
   return (
     <Card>
@@ -90,24 +96,22 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
       </CardContent>
       <CardFooter className="grid grid-cols-2 gap-2">
           <Button onClick={() => foodItem && onInteract(foodItem)} disabled={!foodItem} size="sm">
-            <Utensils className="mr-2 h-4 w-4"/>
+            {renderButtonIcon(foodItem)}
             Feed
           </Button>
           <Button onClick={() => toyItem && onInteract(toyItem)} disabled={!toyItem} size="sm">
-            <Sparkles className="mr-2 h-4 w-4"/>
+            {renderButtonIcon(toyItem)}
             Play
           </Button>
           <Button onClick={() => groomingItem && onInteract(groomingItem)} disabled={!groomingItem} size="sm">
-            <Sparkles className="mr-2 h-4 w-4"/>
+            {renderButtonIcon(groomingItem)}
             Groom
           </Button>
           <Button onClick={() => socialItem && onInteract(socialItem)} disabled={!socialItem} size="sm">
-            <Users className="mr-2 h-4 w-4"/>
+            {renderButtonIcon(socialItem)}
             Socialize
           </Button>
       </CardFooter>
     </Card>
   );
 }
-
-    

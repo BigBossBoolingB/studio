@@ -11,7 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Home, Bone, Gamepad2, Sparkles, Users, ShoppingCart } from 'lucide-react';
+import { Home, ShoppingCart } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
 const shopItems = [
@@ -20,35 +21,35 @@ const shopItems = [
     name: 'Basic Kibble',
     description: 'A simple, nutritious meal for any pet. Restores 15 Hunger.',
     price: 10,
-    icon: Bone,
+    image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble.png',
   },
   {
     id: 'food_2',
     name: 'Premium Battery Pack',
     description: 'High-energy pack for robotic pets. Restores 30 Hunger.',
     price: 25,
-    icon: Bone,
+    image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery.png',
   },
   {
     id: 'toy_1',
     name: 'Rubber Ball',
     description: 'A classic toy for a game of fetch. Boosts Happiness by 20.',
     price: 15,
-    icon: Gamepad2,
+    image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball.png',
   },
   {
     id: 'grooming_1',
     name: 'Grooming Kit',
     description: 'Keeps your pet looking sharp and clean. Improves Hygiene by 25.',
     price: 20,
-    icon: Sparkles,
+    image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit.png',
   },
    {
     id: 'social_1',
     name: 'Social Pass',
     description: 'Grants access to the pet park. Fulfills Social need by 30.',
     price: 30,
-    icon: Users,
+    image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass.png',
   },
 ];
 
@@ -87,12 +88,16 @@ export default function ItemShopPage() {
         {shopItems.map((item) => (
           <Card key={item.id} className="flex flex-col">
             <CardHeader>
-              <div className="flex items-center gap-4">
-                <item.icon className="h-8 w-8 text-primary" />
-                <CardTitle>{item.name}</CardTitle>
-              </div>
+              <CardTitle>{item.name}</CardTitle>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="flex-grow space-y-4">
+               <Image
+                    src={item.image}
+                    alt={item.name}
+                    width={200}
+                    height={200}
+                    className="rounded-lg shadow-md w-full aspect-square object-contain"
+                />
               <p className="text-muted-foreground text-sm">{item.description}</p>
             </CardContent>
             <CardFooter className="flex-col items-start gap-4">
@@ -108,5 +113,3 @@ export default function ItemShopPage() {
     </main>
   );
 }
-
-    

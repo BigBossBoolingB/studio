@@ -9,6 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { InventoryItemType } from '@/app/pet/[id]/page';
+import Image from 'next/image';
 
 interface PetInventoryCardProps {
   inventory: InventoryItemType[];
@@ -25,11 +26,11 @@ export function PetInventoryCard({ inventory }: PetInventoryCardProps) {
         {inventory.length > 0 ? (
           inventory.map((item) => (
             <div
-              key={item.id}
+              key={`${item.id}-${Math.random()}`} // Use a more unique key if items can be duplicated
               className="flex items-center justify-between p-2 border rounded-lg"
             >
               <div className="flex items-center gap-2">
-                <item.icon className="h-5 w-5 text-muted-foreground" />
+                <Image src={item.image} alt={item.name} width={24} height={24} className="object-contain"/>
                 <span>{item.name}</span>
               </div>
             </div>
