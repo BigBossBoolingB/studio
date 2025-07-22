@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Heart, Utensils, Zap, Sparkles, HandSoap, Users } from 'lucide-react';
+import { Heart, Utensils, Zap, Sparkles, Users } from 'lucide-react';
 import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
 
 interface PetStatusCardProps {
@@ -75,7 +75,7 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <HandSoap className="text-purple-400" />
+            <Sparkles className="text-purple-400" />
             <span>Hygiene</span>
           </div>
           <Progress value={status.hygiene} className="w-1/2" indicatorClassName={getProgressColor(status.hygiene)}/>
@@ -98,7 +98,7 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
             Play
           </Button>
           <Button onClick={() => groomingItem && onInteract(groomingItem)} disabled={!groomingItem} size="sm">
-            <HandSoap className="mr-2 h-4 w-4"/>
+            <Sparkles className="mr-2 h-4 w-4"/>
             Groom
           </Button>
           <Button onClick={() => socialItem && onInteract(socialItem)} disabled={!socialItem} size="sm">
@@ -109,3 +109,5 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
     </Card>
   );
 }
+
+    

@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Home, Bone, Gamepad2, HandSoap, Users, ShoppingCart } from 'lucide-react';
+import { Home, Bone, Gamepad2, Sparkles, Users, ShoppingCart } from 'lucide-react';
 import Link from 'next/link';
 
 const shopItems = [
@@ -41,7 +41,7 @@ const shopItems = [
     name: 'Grooming Kit',
     description: 'Keeps your pet looking sharp and clean. Improves Hygiene by 25.',
     price: 20,
-    icon: HandSoap,
+    icon: Sparkles,
   },
    {
     id: 'social_1',
@@ -108,3 +108,5 @@ export default function ItemShopPage() {
     </main>
   );
 }
+
+    

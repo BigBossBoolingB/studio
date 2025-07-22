@@ -35,7 +35,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, Sparkles, Users, Store, Vote } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -63,7 +63,7 @@ const MOCK_INVENTORY = [
     icon: Bone,
     xp: 15,
   },
-  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, icon: HandSoap, xp: 5 },
+  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, icon: Sparkles, xp: 5 },
   { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, icon: Users, xp: 10 },
 ];
 
@@ -1073,3 +1073,5 @@ export default function PetProfilePage() {
     </main>
   );
 }
+
+    
