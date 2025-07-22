@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview This file defines the main pet profile page.
  * It serves as the central hub for all interactions with a specific pet.
@@ -35,7 +36,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote } from 'lucide-react';
+import { Bone, Gamepad2, Medal, Search, Home, HandSoap, Users, Store, Vote, LogOut } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,6 +50,16 @@ import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
 import { PetTransferCard } from '@/components/critter/PetTransferCard';
 import { PetDayCareCard, DayCareServiceType } from '@/components/critter/PetDayCareCard';
+import { useBiconomy } from '@/hooks/useBiconomy';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 
 // Mock data for items - in a real app, this would be part of the user's state
@@ -310,10 +321,11 @@ export default function PetProfilePage() {
 
   const id = params.id as string;
   const { toast } = useToast();
+  const { logout, isLoggedIn, userInfo, address } = useBiconomy();
   
   const getInitialPetData = () => {
     if (id === '1') {
-      return MOCK_PET_DATA;
+      return { ...MOCK_PET_DATA, owner: address || '0x...'};
     }
     
     // For any other ID, we assume it's a newly created pet
@@ -335,6 +347,7 @@ export default function PetProfilePage() {
       id: id,
       name,
       species,
+      owner: address || '0x...',
       elementalAffinity: element,
       level: 1,
       xp: 0,
@@ -369,7 +382,7 @@ export default function PetProfilePage() {
 
   useEffect(() => {
     setPet(getInitialPetData());
-  }, [id, searchParams]);
+  }, [id, searchParams, address]);
 
 
   useEffect(() => {
@@ -989,25 +1002,53 @@ export default function PetProfilePage() {
 
   return (
     <main className="container mx-auto p-4 md:p-8 lg:p-12">
-      <header className="mb-6 flex justify-end gap-4">
-        <Button asChild variant="outline">
-            <Link href="/shop">
-                <Store className="mr-2" />
-                My Shop
+      <header className="mb-6 flex justify-between items-center gap-4">
+        <div className="flex gap-4">
+            <Button asChild variant="outline">
+                <Link href="/shop">
+                    <Store className="mr-2" />
+                    My Shop
+                </Link>
+            </Button>
+            <Button asChild variant="outline">
+                <Link href="/governance">
+                    <Vote className="mr-2" />
+                    Governance
+                </Link>
+            </Button>
+            <Button asChild variant="outline">
+            <Link href="/">
+                <Home className="mr-2" />
+                Back to Home
             </Link>
-        </Button>
-        <Button asChild variant="outline">
-            <Link href="/governance">
-                <Vote className="mr-2" />
-                Governance
-            </Link>
-        </Button>
-        <Button asChild variant="outline">
-          <Link href="/">
-            <Home className="mr-2" />
-            Back to Home
-          </Link>
-        </Button>
+            </Button>
+        </div>
+         {isLoggedIn && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="flex items-center gap-2">
+                   <Avatar className="h-6 w-6">
+                        <AvatarImage src={userInfo?.avatar} />
+                        <AvatarFallback>{userInfo?.name?.charAt(0) ?? 'U'}</AvatarFallback>
+                    </Avatar>
+                  {userInfo?.name}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem className="flex flex-col items-start gap-1">
+                    <span className="text-xs text-muted-foreground">Address</span>
+                    <span className="text-xs font-mono">{address}</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut className="mr-2" />
+                  Logout
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
       </header>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-1 space-y-6">
