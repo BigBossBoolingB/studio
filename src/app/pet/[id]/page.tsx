@@ -36,7 +36,7 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard, Message } from '@/components/critter/PetChatCard';
-import { Medal, Search, Home, Users, Store, Vote } from 'lucide-react';
+import { Medal, Search, Home, Users, Store, Vote, Sparkles } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -128,7 +128,7 @@ const MOCK_PET_DATA = {
   name: 'Sparky',
   species: 'RoboDog',
   owner: '0x123...abc',
-  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v3-sparky.png',
+  image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky.png',
   level: 5,
   xp: 65,
   ptcn: 250, // PetCoin
@@ -1075,7 +1075,3 @@ export default function PetProfilePage() {
     </main>
   );
 }
-
-    
-
-    
