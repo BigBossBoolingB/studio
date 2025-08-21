@@ -1,4 +1,3 @@
-
 'use client';
 import {
   createContext,
@@ -51,7 +50,7 @@ const MOCK_JOBS = [
 ];
 
 const MOCK_PET_DATA = {
-  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/final_sparky.png', level: 5, xp: 65, ptcn: 250,
+  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3_unbg.png', level: 5, xp: 65, ptcn: 250,
   attributes: { strength: 12, agility: 15, intelligence: 18, vitality: 14, charisma: 16 },
   elementalAffinity: 'Tech',
   status: { mood: 80, hunger: 60, energy: 75, happiness: 85, hygiene: 70, social: 90 },
@@ -247,7 +246,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
   }, [getInitialPetData]);
 
   useEffect(() => {
-    if (!pet || isRunaway) return;
+    if (!pet || isRunaway || state.isBoarded) return;
     const interval = setInterval(() => {
       const now = new Date().getTime();
       const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
@@ -295,7 +294,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
       }
     }, 5000);
     return () => clearInterval(interval);
-  }, [pet, isRunaway, quests, toast]);
+  }, [pet, isRunaway, quests, toast, state.isBoarded]);
 
     const handleInteraction = useCallback((item: InventoryItemType) => {
         if (!pet) return;
@@ -342,7 +341,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'SET_SUGGESTIONS', payload: null });
         try {
             const battleHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('battle') || h.toLowerCase().includes('defeated'));
-            const questHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('quest'));
+            const questHistory = pet.interactionHistory.filter(h => h.toLowerCase().includes('quest') || h.toLowerCase().includes('job'));
             const generalHistory = pet.interactionHistory.filter(h => !battleHistory.includes(h) && !questHistory.includes(h));
             const result = await suggestTraits({ species: pet.species, currentTraits: pet.personalityTraits, interactionHistory: generalHistory.slice(0, 10), battleHistory: battleHistory.slice(0, 10), questHistory: questHistory.slice(0, 10) });
             dispatch({ type: 'SET_SUGGESTIONS', payload: result });
@@ -389,6 +388,10 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
     const handleStartTraining = useCallback(async () => {
         if (!pet) return;
+        if (pet.status.energy < 20) {
+            toast({ variant: 'destructive', title: 'Not Enough Energy', description: `${pet.name} is too tired to train right now.` });
+            return;
+        }
         dispatch({ type: 'START_TRAINING' });
         try {
             const result = await trainInGym({ name: pet.name, species: pet.species, level: pet.level, attributes: pet.attributes });
@@ -397,7 +400,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
             let newLevel = pet.level;
             const history = [`Completed training: ${result.trainingLog} (+${result.xpEarned} XP)`, ...pet.interactionHistory];
             while (newXp >= 100) { newLevel += 1; newXp -= 100; history.unshift(`Leveled up to level ${newLevel}!`); }
-            dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: history } });
+            dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: history, status: { ...pet.status, energy: Math.max(0, pet.status.energy - 20) } } });
         } catch (error) {
             console.error('Error in training:', error);
             toast({ variant: 'destructive', title: 'Training Error', description: 'Could not complete the training session. Please try again.' });
@@ -412,11 +415,16 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
     const handleStartBattle = useCallback(async (opponent: OpponentType) => {
         if (!pet || !opponent) return;
+        if (pet.status.energy < 30) {
+            toast({ variant: 'destructive', title: 'Not Enough Energy', description: `${pet.name} is too tired to battle.` });
+            return;
+        }
         const env = BATTLE_ENVIRONMENTS[Math.floor(Math.random() * BATTLE_ENVIRONMENTS.length)];
         dispatch({ type: 'START_BATTLE', payload: { opponent, environment: env } });
         try {
             const result = await battle({ player: { name: pet.name, species: pet.species, level: pet.level, attributes: pet.attributes, personalityTraits: pet.personalityTraits }, opponent: { name: opponent.name, species: opponent.species, level: opponent.level, attributes: opponent.attributes, personalityTraits: opponent.personalityTraits }, environment: env });
             dispatch({ type: 'SET_BATTLE_RESULT', payload: result });
+            dispatch({ type: 'SET_PET', payload: { ...pet, status: { ...pet.status, energy: Math.max(0, pet.status.energy - 30) } } });
         } catch (error) {
             console.error('Error in battle:', error);
             toast({ variant: 'destructive', title: 'Battle Error', description: 'Could not complete the battle. Please try again.' });
@@ -447,6 +455,10 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
     const handleStartJob = useCallback(async () => {
         if (!pet || !state.selectedJob) return;
+        if (pet.status.energy < 25) {
+            toast({ variant: 'destructive', title: 'Not Enough Energy', description: `${pet.name} is too tired to work right now.` });
+            return;
+        }
         dispatch({ type: 'START_JOB' });
         try {
             const result = await performJob({ name: pet.name, species: pet.species, attributes: pet.attributes, personalityTraits: pet.personalityTraits, job: state.selectedJob });
@@ -456,7 +468,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
             let newLevel = pet.level;
             const history = [`Completed job '${state.selectedJob?.title}', earning ${result.bitsEarned} PTCN and ${result.xpEarned} XP. Log: ${result.jobLog}`, ...pet.interactionHistory];
             while (newXp >= 100) { newLevel += 1; newXp -= 100; history.unshift(`Leveled up to level ${newLevel}!`); }
-            dispatch({ type: 'SET_PET', payload: { ...pet, ptcn: newPTCN, xp: newXp, level: newLevel, interactionHistory: history } });
+            dispatch({ type: 'SET_PET', payload: { ...pet, ptcn: newPTCN, xp: newXp, level: newLevel, interactionHistory: history, status: { ...pet.status, energy: Math.max(0, pet.status.energy - 25) } } });
         } catch (error) {
             console.error("Error performing job:", error);
             toast({ variant: 'destructive', title: 'Job Error', description: 'Could not complete the job.' });
@@ -491,9 +503,29 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
     const handleRetrieveFromDayCare = useCallback(() => {
         if (!pet) return;
         dispatch({ type: 'SET_BOARDED', payload: false });
-        dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care.`, ...pet.interactionHistory] } });
-        toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care.` });
+        dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care.`, ...pet.interactionHistory], status: { ...pet.status, energy: 100, mood: Math.min(100, pet.status.mood + 20) } } });
+        toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care, fully rested.` });
     }, [pet, toast]);
+  
+  const handleCompleteQuest = useCallback((questId: string) => {
+        if (!pet) return;
+        const quest = quests.find(q => q.id === questId);
+        if (!quest || quest.status !== 'active') return;
+        if (quest.id === 'quest_runaway') {
+            setIsRunaway(false);
+            dispatch({ type: 'SET_PET', payload: { ...pet, timestamps: { ...pet.timestamps, lastPlayed: new Date().getTime() }, status: { mood: 50, hunger: 50, energy: 50, happiness: 50, hygiene: 50, social: 50 }, interactionHistory: [`Found ${pet.name} and brought them home!`, ...pet.interactionHistory] } });
+            toast({ title: `Welcome Home, ${pet.name}!`, description: 'You found your pet! They seem happy to be back. Take good care of them!' });
+        }
+        let newXp = pet.xp + quest.reward.xp;
+        let newLevel = pet.level;
+        let newHistory = [`Completed quest: "${quest.title}" and earned ${quest.reward.xp} XP!`, ...pet.interactionHistory];
+        let newBadges = [...pet.badges];
+        const badgeId = `quest_${quest.id}_badge`;
+        if (!newBadges.some(b => b.id === badgeId)) newBadges.push({ id: badgeId, icon: QuestBadgeIcon, description: `Completed: ${quest.title}` });
+        while (newXp >= 100) { newLevel += 1; newXp -= 100; newHistory.unshift(`Leveled up to level ${newLevel}!`); }
+        dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory, badges: newBadges } });
+        dispatch({ type: 'SET_QUESTS', payload: quests.map(q => q.id === questId ? { ...q, status: 'completed' } : q) });
+    }, [pet, quests, toast]);
   
   const value = {
     pet,

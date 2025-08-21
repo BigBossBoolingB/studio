@@ -60,14 +60,14 @@ const prompt = ai.definePrompt({
   input: { schema: SuggestTraitsInputSchema },
   output: { schema: SuggestTraitsOutputSchema },
   model: 'googleai/gemini-1.5-flash-latest',
-  prompt: `You are an AI Personality Engine for a game called CritterForge. Your job is to analyze a pet's history and suggest new personality traits that reflect its experiences.
+  prompt: `You are an AI Psychologist for a game called CritterForge. Your job is to analyze a pet's complete history—its psyche—and suggest new personality traits that reflect its emergent consciousness.
 
 The pet's species is: {{{species}}}.
 Its current personality traits are: {{#each currentTraits}}'{{this}}' {{/each}}.
 
-Analyze the following historical data to identify patterns and suggest 2-3 new personality traits. Provide a concise reason for each suggestion based on specific history. Do not suggest traits the pet already has.
+Analyze the following historical data to identify deep-seated patterns and suggest 2-3 new, meaningful personality traits. Provide a concise, psychologically-grounded reason for each suggestion. Do not suggest traits the pet already has.
 
-**Battle History:**
+**Battle History (How it handles conflict):**
 {{#if battleHistory}}
 {{#each battleHistory}}
 - {{{this}}}
@@ -76,16 +76,16 @@ Analyze the following historical data to identify patterns and suggest 2-3 new p
 No battles recorded.
 {{/if}}
 
-**Quest History:**
+**Quest and Job History (Its purpose and problem-solving):**
 {{#if questHistory}}
 {{#each questHistory}}
 - {{{this}}}
 {{/each}}
 {{else}}
-No quests completed.
+No quests or jobs completed.
 {{/if}}
 
-**General Interaction History:**
+**General Interaction History (Its relationship with its owner):**
 {{#if interactionHistory}}
 {{#each interactionHistory}}
 - {{{this}}}
@@ -97,7 +97,8 @@ No general interactions recorded.
 Example Analysis:
 - If Battle History shows many wins against tough opponents, suggest 'Brave' or 'Competitive'.
 - If Quest History includes many exploration quests, suggest 'Adventurous'.
-- If Interaction History shows the user only feeds it premium food, suggest 'Picky'.
+- If Interaction History shows the owner only feeds it premium food, suggest 'Picky' or 'Refined'.
+- If the pet often works jobs requiring intelligence, suggest 'Diligent' or 'Clever'.
 `,
 });
 
