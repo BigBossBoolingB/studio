@@ -8,6 +8,7 @@ import {
   useCallback,
   useRef,
   ReactNode,
+  useState,
 } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
@@ -211,7 +212,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
   const searchParams = useSearchParams();
   const id = params.id as string;
   const notificationCooldown = useRef(false);
-  const [isRunaway, setIsRunaway] = ('isRunaway', useState(false));
+  const [isRunaway, setIsRunaway] = useState(false);
 
   const getInitialPetData = useCallback(() => {
     if (id === '1') {
