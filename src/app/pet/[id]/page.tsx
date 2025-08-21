@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview This file defines the main pet profile page.
  * It serves as the central hub for all interactions with a specific pet.
