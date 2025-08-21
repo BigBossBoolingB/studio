@@ -12,23 +12,23 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
 import { Heart, Utensils, Zap, Sparkles, Users } from 'lucide-react';
-import { PetType, InventoryItemType } from '@/app/pet/[id]/page';
 import Image from 'next/image';
+import { usePet } from '@/context/PetContext';
 
-interface PetStatusCardProps {
-  status: PetType['status'];
-  inventory: InventoryItemType[];
-  onInteract: (item: InventoryItemType) => void;
-}
+export function PetStatusCard() {
+  const { pet, inventory, handleInteraction } = usePet();
 
-export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardProps) {
+  if (!pet) return null;
+
+  const { status } = pet;
+
   const getProgressColor = (value: number) => {
     if (value > 60) return "bg-green-500";
     if (value > 30) return "bg-yellow-500";
     return "bg-red-500";
   }
 
-  const findBestItem = (type: 'food' | 'toy' | 'grooming' | 'social'): InventoryItemType | undefined => {
+  const findBestItem = (type: 'food' | 'toy' | 'grooming' | 'social') => {
     const items = inventory.filter(item => item.type === type);
     if (items.length === 0) return undefined;
     return items.sort((a, b) => b.value - a.value)[0];
@@ -39,7 +39,7 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
   const groomingItem = findBestItem('grooming');
   const socialItem = findBestItem('social');
 
-  const renderButtonIcon = (item: InventoryItemType | undefined) => {
+  const renderButtonIcon = (item: ReturnType<typeof findBestItem>) => {
     if (!item) return null;
     return <Image src={item.image} alt={item.name} width={16} height={16} className="mr-2 object-contain" />
   }
@@ -95,19 +95,19 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
         </div>
       </CardContent>
       <CardFooter className="grid grid-cols-2 gap-2">
-          <Button onClick={() => foodItem && onInteract(foodItem)} disabled={!foodItem} size="sm">
+          <Button onClick={() => foodItem && handleInteraction(foodItem)} disabled={!foodItem} size="sm">
             {renderButtonIcon(foodItem)}
             Feed
           </Button>
-          <Button onClick={() => toyItem && onInteract(toyItem)} disabled={!toyItem} size="sm">
+          <Button onClick={() => toyItem && handleInteraction(toyItem)} disabled={!toyItem} size="sm">
             {renderButtonIcon(toyItem)}
             Play
           </Button>
-          <Button onClick={() => groomingItem && onInteract(groomingItem)} disabled={!groomingItem} size="sm">
+          <Button onClick={() => groomingItem && handleInteraction(groomingItem)} disabled={!groomingItem} size="sm">
             {renderButtonIcon(groomingItem)}
             Groom
           </Button>
-          <Button onClick={() => socialItem && onInteract(socialItem)} disabled={!socialItem} size="sm">
+          <Button onClick={() => socialItem && handleInteraction(socialItem)} disabled={!socialItem} size="sm">
             {renderButtonIcon(socialItem)}
             Socialize
           </Button>
@@ -115,5 +115,3 @@ export function PetStatusCard({ status, inventory, onInteract }: PetStatusCardPr
     </Card>
   );
 }
-
-    
