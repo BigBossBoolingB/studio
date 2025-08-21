@@ -12,8 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Home, Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket } from 'lucide-react';
-import Link from 'next/link';
+import { Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket } from 'lucide-react';
 
 // Mock Data based on the conceptual outline
 const MOCK_REFERENDA = [
@@ -53,28 +52,20 @@ const MOCK_TREASURY_PROPOSALS = [
 
 export default function GovernancePage() {
   return (
-    <main className="container mx-auto p-4 md:p-8 lg:p-12">
-      <header className="mb-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <div>
+    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <header className="mb-8">
           <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
             Governance Portal
           </h1>
           <p className="mt-2 text-muted-foreground md:text-xl">
             Shape the future of the CritterForge ecosystem.
           </p>
-        </div>
-        <Button asChild variant="outline">
-          <Link href="/">
-            <Home className="mr-2" />
-            Back to Home
-          </Link>
-        </Button>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
         <div className="lg:col-span-2">
-          <Card>
+          <Card className="glowing-border-hover">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Vote className="text-primary" />
@@ -86,7 +77,7 @@ export default function GovernancePage() {
               </CardHeader>
               <CardContent className="space-y-4">
                   {MOCK_REFERENDA.map(ref => (
-                      <div key={ref.id} className="border p-4 rounded-lg space-y-3">
+                      <div key={ref.id} className="border p-4 rounded-lg space-y-3 bg-card-foreground/5">
                           <div className="flex justify-between items-start">
                               <h3 className="font-bold text-lg">{ref.title}</h3>
                               <Badge variant={ref.status === 'active' ? 'default' : 'secondary'}>{ref.status}</Badge>
@@ -112,14 +103,14 @@ export default function GovernancePage() {
                       </div>
                   ))}
               </CardContent>
-              <CardFooter className="border-t pt-4">
+              <CardFooter className="border-t pt-4 mt-4">
                   <Button variant="secondary" disabled>Submit New Proposal (Conceptual)</Button>
               </CardFooter>
             </Card>
         </div>
 
         <div className="space-y-6">
-          <Card>
+          <Card className="glowing-border-hover">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="text-primary" />
@@ -135,14 +126,14 @@ export default function GovernancePage() {
                     </div>
                 ))}
             </CardContent>
-            <CardFooter className="border-t pt-4">
+            <CardFooter className="border-t pt-4 mt-4">
                  <Button variant="outline" size="sm" className="w-full" disabled>
                     View Council Motions <ExternalLink className="ml-2"/>
                 </Button>
             </CardFooter>
           </Card>
           
-          <Card>
+          <Card className="glowing-border-hover">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Rocket className="text-primary" />
@@ -162,7 +153,7 @@ export default function GovernancePage() {
                   </div>
                 </div>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="mt-4">
                 <Button className="w-full" disabled>Contribute PTCN</Button>
               </CardFooter>
           </Card>
@@ -170,7 +161,7 @@ export default function GovernancePage() {
         </div>
 
         <div className="space-y-6">
-           <Card>
+           <Card className="glowing-border-hover">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Landmark className="text-primary" />
@@ -187,7 +178,7 @@ export default function GovernancePage() {
                     <h4 className="font-semibold mb-2">Spending Proposals</h4>
                     <div className="space-y-2">
                         {MOCK_TREASURY_PROPOSALS.map(prop => (
-                            <div key={prop.id} className="text-sm p-2 border rounded-lg">
+                            <div key={prop.id} className="text-sm p-2 border rounded-lg bg-card-foreground/5">
                                 <p className="font-semibold">{prop.purpose}</p>
                                 <p className="text-muted-foreground">{prop.amount}</p>
 
@@ -200,13 +191,13 @@ export default function GovernancePage() {
                     </div>
                 </div>
             </CardContent>
-            <CardFooter className="border-t pt-4">
+            <CardFooter className="border-t pt-4 mt-4">
                  <Button variant="secondary" className="w-full" disabled>Submit Treasury Proposal (Conceptual)</Button>
             </CardFooter>
           </Card>
 
         </div>
       </div>
-    </main>
+    </div>
   );
 }

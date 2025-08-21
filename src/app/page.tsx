@@ -1,10 +1,4 @@
 
-/**
- * @fileoverview The home page of the CritterForge Companion App.
- * This page serves as the main entry point for users, providing navigation to the
- * core features of the application such as viewing and creating pets, visiting the
- * item shop, and participating in governance.
- */
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -18,13 +12,14 @@ import {
 } from "@/components/ui/card";
 import { PawPrint, Store, Vote, Bot, PlusCircle, ShoppingCart } from "lucide-react";
 import Link from "next/link";
+import Image from 'next/image';
 
 export default function Home() {
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center p-8 md:p-12 space-y-12">
-      <div className="text-center">
-        <h1 className="text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl">
+    <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <div className="text-center mb-12">
+        <h1 className="text-5xl font-bold tracking-tighter sm:text-6xl md:text-7xl bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent to-primary">
           CritterForge
         </h1>
         <p className="mt-4 text-muted-foreground md:text-xl">
@@ -32,11 +27,11 @@ export default function Home() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl w-full">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl w-full mx-auto">
         {/* Sparky's Profile - Main Feature */}
-        <Card className="flex flex-col md:col-span-2 glowing-border-hover">
+        <Card className="flex flex-col md:col-span-2 glowing-border-hover shimmer">
           <CardHeader>
-             <CardTitle className="flex items-center gap-2 text-2xl">
+             <CardTitle className="flex items-center gap-3 text-2xl">
                 <Bot className="text-primary"/>
                 Meet Your First Critter
             </CardTitle>
@@ -46,9 +41,7 @@ export default function Home() {
           </CardHeader>
           <CardContent className="flex-grow">
             <div className="bg-secondary rounded-lg p-4 h-full flex items-center justify-center">
-                 <p className="text-center text-muted-foreground">
-                    This is your main companion. Your journey starts here.
-                 </p>
+                 <Image src="https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3_unbg.png" alt="Sparky" width={300} height={300} className="object-contain" data-ai-hint="robot dog"/>
             </div>
           </CardContent>
           <CardFooter>
@@ -84,7 +77,7 @@ export default function Home() {
             </Card>
         </div>
       </div>
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
         <Card className="glowing-border-hover">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -124,6 +117,6 @@ export default function Home() {
           </CardFooter>
         </Card>
       </div>
-    </main>
+    </div>
   );
 }

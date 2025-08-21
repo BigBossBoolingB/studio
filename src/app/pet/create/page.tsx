@@ -25,11 +25,10 @@ import {
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { generatePetImage } from '@/ai/flows/generate-pet-image-flow';
 import { generateLogo } from '@/ai/flows/generate-logo-flow';
-import { Sparkles, Loader, Dices, ImagePlus, Combine, Home } from 'lucide-react';
+import { Sparkles, Loader, Dices, ImagePlus, Combine } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { generateSlug } from 'random-word-slugs';
-import Link from 'next/link';
 
 const speciesOptions = [
   'RoboDog',
@@ -228,20 +227,12 @@ export default function CreatePetPage() {
 
 
   return (
-    <main className="container mx-auto p-4 md:p-8">
-      <header className="mb-6 flex justify-between items-center">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tighter">Create a New Critter</h1>
-          <p className="text-muted-foreground">
-            Use AI to design and mint your unique digital companion.
-          </p>
-        </div>
-         <Button asChild variant="outline">
-            <Link href="/">
-                <Home className="mr-2" />
-                Back to Home
-            </Link>
-        </Button>
+    <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+      <header className="mb-6">
+        <h1 className="text-4xl font-bold tracking-tighter">Create a New Critter</h1>
+        <p className="text-muted-foreground">
+          Use AI to design and mint your unique digital companion.
+        </p>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
@@ -329,7 +320,7 @@ export default function CreatePetPage() {
 
         {/* Preview Section */}
         <div className="lg:col-span-3">
-             <Card className="sticky top-8">
+             <Card className="sticky top-8 glowing-border">
                 <CardHeader>
                     <CardTitle>3. Preview and Mint</CardTitle>
                     <CardDescription>Select your favorite generations and mint your new critter!</CardDescription>
@@ -341,7 +332,7 @@ export default function CreatePetPage() {
                             <div className="grid grid-cols-2 gap-4">
                                 {generatedPetImages.map((imgSrc, index) => (
                                     <Image key={index} src={imgSrc} alt={`Generated Pet ${index + 1}`} width={200} height={200}
-                                        className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${originalPetImage.current === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
+                                        className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${originalPetImage.current === imgSrc ? 'ring-4 ring-primary ring-offset-background ring-offset-2' : 'ring-2 ring-transparent hover:ring-primary'}`}
                                         onClick={() => handleSelectPetImage(imgSrc)}
                                     />
                                 ))}
@@ -356,7 +347,7 @@ export default function CreatePetPage() {
                             <div className="grid grid-cols-4 gap-2">
                                 {generatedLogos.map((imgSrc, index) => (
                                     <Image key={index} src={imgSrc} alt={`Generated Logo ${index + 1}`} width={100} height={100}
-                                        className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${selectedLogo === imgSrc ? 'ring-4 ring-primary ring-offset-2' : 'ring-2 ring-transparent'}`}
+                                        className={`rounded-lg cursor-pointer w-full aspect-square object-cover transition-all ${selectedLogo === imgSrc ? 'ring-4 ring-primary ring-offset-background ring-offset-2' : 'ring-2 ring-transparent hover:ring-primary'}`}
                                         onClick={() => setSelectedLogo(imgSrc)}
                                     />
                                 ))}

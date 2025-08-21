@@ -14,12 +14,9 @@ import { PetPersonalityCard } from '@/components/critter/PetPersonalityCard';
 import { PetEvolutionCard } from '@/components/critter/PetEvolutionCard';
 import { PetHistoryCard } from '@/components/critter/PetHistoryCard';
 import { PetChatCard } from '@/components/critter/PetChatCard';
-import { Search, Home, Users, Store, Vote } from 'lucide-react';
 import { PetQuestsCard } from '@/components/critter/PetQuestsCard';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PetElementalAffinityCard } from '@/components/critter/PetElementalAffinityCard';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import { PetTrainingGymCard } from '@/components/critter/PetTrainingGymCard';
 import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
@@ -62,8 +59,8 @@ function PetProfileContent() {
 
   if (isRunaway) {
     return (
-      <main className="container mx-auto p-4 md:p-8 lg:p-12">
-        <Card className="mx-auto w-full max-w-2xl text-center">
+      <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
+        <Card className="mx-auto w-full max-w-2xl text-center glowing-border">
           <CardHeader>
             <CardTitle>{pet.name} Has Run Away!</CardTitle>
             <CardDescription>
@@ -86,30 +83,7 @@ function PetProfileContent() {
   }
 
   return (
-    <main className="container mx-auto p-4 md:p-8 lg:p-12">
-      <header className="mb-6 flex items-center justify-between gap-4">
-        <div />
-        <div className="flex gap-4">
-          <Button asChild variant="outline">
-            <Link href="/shop">
-              <Store className="mr-2" />
-              My Shop
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/governance">
-              <Vote className="mr-2" />
-              Governance
-            </Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link href="/">
-              <Home className="mr-2" />
-              Back to Home
-            </Link>
-          </Button>
-        </div>
-      </header>
+    <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-1">
           <PetInfoCard pet={pet} />

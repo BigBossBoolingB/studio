@@ -13,8 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Home, Edit, ListPlus, Package, Check } from 'lucide-react';
-import Link from 'next/link';
+import { Edit, ListPlus, Package, Check } from 'lucide-react';
 import { useState } from 'react';
 
 // Mock Data for a user's shop
@@ -50,7 +49,7 @@ export default function ShopPage() {
 
 
   return (
-    <main className="container mx-auto p-4 md:p-8 lg:p-12">
+    <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <header className="mb-8 flex flex-col sm:flex-row justify-between items-start gap-4">
         <div>
            {isEditing ? (
@@ -75,12 +74,6 @@ export default function ShopPage() {
             )}
         </div>
         <div className="flex gap-2">
-            <Button asChild variant="outline">
-                <Link href="/">
-                    <Home className="mr-2" />
-                    Back to Home
-                </Link>
-            </Button>
             {isEditing ? (
                 <Button onClick={handleSaveChanges}>
                     <Check className="mr-2"/>
@@ -97,7 +90,7 @@ export default function ShopPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <Card>
+          <Card className="glowing-border-hover">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Package className="text-primary" />
@@ -109,7 +102,7 @@ export default function ShopPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {MOCK_SHOP_DATA.listings.map((listing) => (
-                <div key={listing.id} className="border p-4 rounded-lg flex justify-between items-center">
+                <div key={listing.id} className="border p-4 rounded-lg flex justify-between items-center bg-card-foreground/5">
                     <div>
                         <h3 className="font-bold text-lg">{listing.itemName}</h3>
                         <p className="text-sm text-muted-foreground">Type: {listing.type}</p>
@@ -128,7 +121,7 @@ export default function ShopPage() {
                 </p>
               )}
             </CardContent>
-            <CardFooter>
+            <CardFooter className="mt-4 border-t pt-6">
               <Button className="w-full" disabled>
                 <ListPlus className="mr-2" />
                 Add New Listing
@@ -137,7 +130,7 @@ export default function ShopPage() {
           </Card>
         </div>
         <div className="space-y-6">
-            <Card>
+            <Card className="glowing-border-hover">
                 <CardHeader>
                     <CardTitle>Shop Stats</CardTitle>
                 </CardHeader>

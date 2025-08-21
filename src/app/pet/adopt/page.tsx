@@ -10,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Home } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -73,7 +72,7 @@ const adoptablePets = [
 
 export default function AdoptPetPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 md:p-12">
+    <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <header className="w-full max-w-7xl flex justify-between items-center mb-8">
         <div className="text-left">
             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
@@ -83,17 +82,11 @@ export default function AdoptPetPage() {
             Find your new best friend.
             </p>
         </div>
-        <Button asChild variant="outline">
-          <Link href="/">
-            <Home className="mr-2" />
-            Back to Home
-          </Link>
-        </Button>
       </header>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-7xl">
         {adoptablePets.map((pet) => (
-          <Card key={pet.id} className="flex flex-col">
+          <Card key={pet.id} className="flex flex-col glowing-border-hover shimmer">
             <CardHeader>
               <CardTitle>{pet.name}</CardTitle>
               <CardDescription>{pet.species}</CardDescription>

@@ -11,9 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Home, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 
 const shopItems = [
   {
@@ -66,7 +65,7 @@ export default function ItemShopPage() {
     }
 
   return (
-    <main className="flex min-h-screen flex-col items-center p-8 md:p-12">
+    <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <header className="w-full max-w-7xl flex justify-between items-center mb-8">
         <div className="text-left">
             <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl">
@@ -76,28 +75,24 @@ export default function ItemShopPage() {
             Stock up on essentials for your critters.
             </p>
         </div>
-        <Button asChild variant="outline">
-          <Link href="/">
-            <Home className="mr-2" />
-            Back to Home
-          </Link>
-        </Button>
       </header>
       
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full max-w-7xl">
         {shopItems.map((item) => (
-          <Card key={item.id} className="flex flex-col">
+          <Card key={item.id} className="flex flex-col glowing-border-hover shimmer">
             <CardHeader>
               <CardTitle>{item.name}</CardTitle>
             </CardHeader>
             <CardContent className="flex-grow space-y-4">
-               <Image
-                    src={item.image}
-                    alt={item.name}
-                    width={200}
-                    height={200}
-                    className="rounded-lg shadow-md w-full aspect-square object-contain"
-                />
+               <div className="bg-muted/50 rounded-lg p-4 aspect-square flex items-center justify-center">
+                 <Image
+                      src={item.image}
+                      alt={item.name}
+                      width={150}
+                      height={150}
+                      className="object-contain"
+                  />
+               </div>
               <p className="text-muted-foreground text-sm">{item.description}</p>
             </CardContent>
             <CardFooter className="flex-col items-start gap-4">
