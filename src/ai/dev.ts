@@ -12,3 +12,4 @@ import '@/ai/flows/create-memory-card-flow';
 import '@/ai/flows/train-in-gym-flow';
 import '@/ai/flows/battle-flow';
 import '@/ai/flows/perform-job-flow';
+import '@/ai/flows/create-day-care-report-flow';

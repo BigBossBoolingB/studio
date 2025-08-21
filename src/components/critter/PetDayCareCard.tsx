@@ -59,13 +59,13 @@ export function PetDayCareCard({
                     Pet Day Care
                 </CardTitle>
                 <CardDescription>
-                    Your pet is currently boarded and resting.
+                    Your pet is currently resting and having fun at the day care.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="text-center p-4 bg-secondary rounded-lg">
-                    <p className="text-lg font-semibold">{pet.name} is resting at the Day Care.</p>
-                    <p className="text-sm text-muted-foreground">They'll gain benefits while they're away. You can retrieve them at any time.</p>
+                    <p className="text-lg font-semibold">{pet.name} is checked in.</p>
+                    <p className="text-sm text-muted-foreground">They'll gain passive benefits and might have some interesting experiences. You'll get a report when you retrieve them.</p>
                 </div>
             </CardContent>
             <CardFooter>

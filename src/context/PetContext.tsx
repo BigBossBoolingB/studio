@@ -27,6 +27,8 @@ import { Search } from 'lucide-react';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { QuestIcon } from '@/components/icons/QuestIcon';
+import { DayCareServiceType, MOCK_SERVICES } from '@/components/critter/PetDayCareCard';
+import { createDayCareReport } from '@/ai/flows/create-day-care-report-flow';
 
 // DATA DEFINITIONS (Types and Mock Data)
 
@@ -94,6 +96,7 @@ type PetPageState = {
   isTransferred: boolean;
   isForSale: boolean;
   isBoarded: boolean;
+  boardedIn: DayCareServiceType | null;
 };
 
 type PetDataState = {
@@ -125,7 +128,7 @@ type PetAction =
   | { type: 'FINISH_JOB' }
   | { type: 'TRANSFER_PET' }
   | { type: 'LIST_FOR_SALE' }
-  | { type: 'SET_BOARDED'; payload: boolean }
+  | { type: 'SET_BOARDED'; payload: { isBoarded: boolean; service: DayCareServiceType | null } }
   | { type: 'SET_STATUS'; payload: PetType['status'] };
 
 const initialState: AppState = {
@@ -148,6 +151,7 @@ const initialState: AppState = {
   isTransferred: false,
   isForSale: false,
   isBoarded: false,
+  boardedIn: null,
 };
 
 const petReducer = (state: AppState, action: PetAction): AppState => {
@@ -172,7 +176,7 @@ const petReducer = (state: AppState, action: PetAction): AppState => {
     case 'FINISH_JOB': return { ...state, jobResult: null, selectedJob: null };
     case 'TRANSFER_PET': return { ...state, isTransferred: true };
     case 'LIST_FOR_SALE': return { ...state, isForSale: true };
-    case 'SET_BOARDED': return { ...state, isBoarded: action.payload };
+    case 'SET_BOARDED': return { ...state, isBoarded: action.payload.isBoarded, boardedIn: action.payload.service };
     case 'SET_STATUS': return state.pet ? { ...state, pet: { ...state.pet, status: action.payload } } : state;
     default: return state;
   }
@@ -203,7 +207,7 @@ interface PetContextType {
   handleFinishJob: () => void;
   handleTransfer: (recipientAddress: string) => void;
   handleListForSale: (price: number) => void;
-  handleEnrollInDayCare: (service: any) => void;
+  handleEnrollInDayCare: (service: DayCareServiceType) => void;
   handleRetrieveFromDayCare: () => void;
   handleCompleteQuest: (questId: string) => void;
 }
@@ -491,19 +495,34 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         toast({ title: 'Pet Listed!', description: `${pet.name} is now listed in your shop for ${price} PTCN.` });
     }, [pet, toast]);
 
-    const handleEnrollInDayCare = useCallback((service: any) => {
+    const handleEnrollInDayCare = useCallback((service: DayCareServiceType) => {
         if (!pet) return;
-        dispatch({ type: 'SET_BOARDED', payload: true });
+        dispatch({ type: 'SET_BOARDED', payload: { isBoarded: true, service } });
         dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Enrolled in ${service.name} Day Care.`, ...pet.interactionHistory] } });
         toast({ title: 'Day Care Enrollment', description: `${pet.name} has been checked into ${service.name}.` });
     }, [pet, toast]);
 
-    const handleRetrieveFromDayCare = useCallback(() => {
-        if (!pet) return;
-        dispatch({ type: 'SET_BOARDED', payload: false });
-        dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care.`, ...pet.interactionHistory], status: { ...pet.status, energy: 100, mood: Math.min(100, pet.status.mood + 20) } } });
-        toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care, fully rested.` });
-    }, [pet, toast]);
+    const handleRetrieveFromDayCare = useCallback(async () => {
+        if (!pet || !state.boardedIn) return;
+        dispatch({ type: 'SET_BOARDED', payload: { isBoarded: false, service: null } });
+        try {
+            const report = await createDayCareReport({
+                name: pet.name,
+                species: pet.species,
+                personalityTraits: pet.personalityTraits,
+                dayCareName: state.boardedIn.name,
+            });
+            toast({
+                title: `${pet.name} is back!`,
+                description: `While at ${state.boardedIn.name}, your pet ${report.report}. They're now fully rested!`,
+            });
+            dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care. Report: ${report.report}`, ...pet.interactionHistory], status: { ...pet.status, energy: 100, mood: Math.min(100, pet.status.mood + 20) } } });
+        } catch (error) {
+            console.error("Error creating day care report:", error);
+            toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care, fully rested.` });
+            dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care.`, ...pet.interactionHistory], status: { ...pet.status, energy: 100, mood: Math.min(100, pet.status.mood + 20) } } });
+        }
+    }, [pet, toast, state.boardedIn]);
   
     const handleCompleteQuest = useCallback((questId: string) => {
         if (!pet) return;
