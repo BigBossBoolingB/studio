@@ -23,6 +23,8 @@ const GenerateLogoOutputSchema = z.object({
 });
 export type GenerateLogoOutput = z.infer<typeof GenerateLogoOutputSchema>;
 
+// This flow is now deprecated in favor of the unified generatePetImage flow,
+// but is kept for potential standalone use.
 export async function generateLogo(
   input: GenerateLogoInput
 ): Promise<GenerateLogoOutput> {
