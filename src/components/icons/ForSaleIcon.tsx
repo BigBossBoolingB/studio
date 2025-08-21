@@ -15,8 +15,7 @@ export const ForSaleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     {...props}
   >
     <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z" />
-    <path d="M12 6v1" />
-    <path d="M12 11h.01" />
-    <path d="M12 17h.01" />
+    <path d="M10 12h4" />
+    <path d="M12 10v4" />
   </svg>
 );

@@ -21,6 +21,7 @@ const shopItems = [
     description: 'A simple, nutritious meal for any pet. Restores 15 Hunger.',
     price: 10,
     image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble.png',
+    dataAiHint: 'dog food',
   },
   {
     id: 'food_2',
@@ -28,6 +29,7 @@ const shopItems = [
     description: 'High-energy pack for robotic pets. Restores 30 Hunger.',
     price: 25,
     image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery.png',
+    dataAiHint: 'battery pack',
   },
   {
     id: 'toy_1',
@@ -35,6 +37,7 @@ const shopItems = [
     description: 'A classic toy for a game of fetch. Boosts Happiness by 20.',
     price: 15,
     image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball.png',
+    dataAiHint: 'red ball',
   },
   {
     id: 'grooming_1',
@@ -42,6 +45,7 @@ const shopItems = [
     description: 'Keeps your pet looking sharp and clean. Improves Hygiene by 25.',
     price: 20,
     image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit.png',
+    dataAiHint: 'grooming kit',
   },
    {
     id: 'social_1',
@@ -49,6 +53,7 @@ const shopItems = [
     description: 'Grants access to the pet park. Fulfills Social need by 30.',
     price: 30,
     image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass.png',
+    dataAiHint: 'ticket pass',
   },
 ];
 
@@ -91,6 +96,7 @@ export default function ItemShopPage() {
                       width={150}
                       height={150}
                       className="object-contain"
+                      data-ai-hint={item.dataAiHint}
                   />
                </div>
               <p className="text-muted-foreground text-sm">{item.description}</p>

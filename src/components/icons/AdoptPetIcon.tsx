@@ -14,9 +14,10 @@ export const AdoptPetIcon = (props: React.SVGProps<SVGSVGElement>) => (
     strokeLinejoin="round"
     {...props}
   >
-    <path d="M16.5 9.4a5 5 0 0 0-9 0" />
-    <path d="M9 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z" />
-    <path d="M12.5 12.8a2 2 0 1 0-3.6-2.1" />
-    <path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 14.2 0L21 21Z" />
+    <path d="M12 21a9 9 0 0 0-9-9 9 9 0 0 1 18 0 9 9 0 0 0-9 9z" />
+    <path d="M12 3v9" />
+    <path d="m8 12-4-4" />
+    <path d="m16 12 4-4" />
+    <path d="M12 12h.01" />
   </svg>
 );

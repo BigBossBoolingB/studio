@@ -15,8 +15,6 @@ export const GenerateIcon = (props: React.SVGProps<SVGSVGElement>) => (
     {...props}
   >
     <path d="M12 2a10 10 0 1 0 10 10H12V2z" />
-    <path d="M12 2a10 10 0 1 0 10 10H12V2z" />
-    <path d="M12 2a10 10 0 1 0 10 10H12V2z" />
     <path d="M12 2v10h10A10 10 0 1 0 12 2z" />
   </svg>
 );

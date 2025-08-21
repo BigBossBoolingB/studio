@@ -17,6 +17,7 @@ import { CreatePetIcon } from "@/components/icons/CreatePetIcon";
 import { AdoptPetIcon } from "@/components/icons/AdoptPetIcon";
 import { ItemShopIcon } from "@/components/icons/ItemShopIcon";
 import { GovernanceIcon } from "@/components/icons/GovernanceIcon";
+import { JobsIcon } from "@/components/icons/JobsIcon";
 
 export default function Home() {
 
@@ -64,7 +65,7 @@ export default function Home() {
                     New Critter
                 </CardTitle>
                 <CardDescription>
-                  Expand your collection.
+                  Expand your collection by creating or adopting a new companion.
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex-grow flex flex-col justify-end space-y-4">
@@ -81,8 +82,8 @@ export default function Home() {
             </Card>
         </div>
       </div>
-       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mx-auto">
-        <Card className="glowing-border-hover">
+       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
+         <Card className="glowing-border-hover">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
                 <ItemShopIcon />
@@ -95,8 +96,25 @@ export default function Home() {
           <CardFooter>
             <Button asChild className="w-full" variant="outline">
               <Link href="/shop/item-shop">
-                <ItemShopIcon />
                 Go to Item Shop
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+        <Card className="glowing-border-hover">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <JobsIcon />
+                My Shop
+            </CardTitle>
+            <CardDescription>
+              Manage your own shop and sell pets or items to other users.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button asChild className="w-full" variant="outline">
+              <Link href="/shop">
+                Go to My Shop
               </Link>
             </Button>
           </CardFooter>
@@ -114,7 +132,6 @@ export default function Home() {
           <CardFooter>
             <Button asChild className="w-full" variant="outline">
               <Link href="/governance">
-                <GovernanceIcon />
                 Go to Governance Portal
               </Link>
             </Button>

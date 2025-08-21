@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AdoptPetIcon } from '@/components/icons/AdoptPetIcon';
 
 const adoptablePets = [
   {
@@ -89,7 +90,7 @@ export default function AdoptPetPage() {
           <Card key={pet.id} className="flex flex-col glowing-border-hover shimmer">
             <CardHeader>
               <CardTitle>{pet.name}</CardTitle>
-              <CardDescription>{pet.species}</CardDescription>
+              <CardDescription>{pet.species} - {pet.element}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow space-y-4">
               <Image
@@ -104,7 +105,10 @@ export default function AdoptPetPage() {
             </CardContent>
             <CardFooter>
               <Button asChild className="w-full">
-                <Link href={`/pet/${pet.id}?name=${pet.name}&species=${pet.species}&element=${pet.element}`}>Adopt {pet.name}</Link>
+                <Link href={`/pet/${pet.id}?name=${pet.name}&species=${pet.species}&element=${pet.element}`}>
+                  <AdoptPetIcon className="mr-2"/>
+                  Adopt {pet.name}
+                </Link>
               </Button>
             </CardFooter>
           </Card>
