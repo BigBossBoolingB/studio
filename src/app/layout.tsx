@@ -4,13 +4,13 @@ import { Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
-import { Bot, Home, PlusCircle, ShoppingCart, Vote } from "lucide-react";
 import Link from "next/link";
 import { HomeIcon } from "@/components/icons/HomeIcon";
 import { PetIcon } from "@/components/icons/PetIcon";
 import { CreatePetIcon } from "@/components/icons/CreatePetIcon";
 import { ItemShopIcon } from "@/components/icons/ItemShopIcon";
 import { GovernanceIcon } from "@/components/icons/GovernanceIcon";
+import { JobsIcon } from "../components/icons/JobsIcon";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -68,6 +68,14 @@ export default function RootLayout({
                     <Link href="/shop/item-shop">
                       <ItemShopIcon />
                       Item Shop
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link href="/shop">
+                      <JobsIcon />
+                      My Shop
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
