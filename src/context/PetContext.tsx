@@ -49,7 +49,7 @@ const MOCK_JOBS = [
 ];
 
 const MOCK_PET_DATA = {
-  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3.png', level: 5, xp: 65, ptcn: 250,
+  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3_unbg.png', level: 5, xp: 65, ptcn: 250,
   attributes: { strength: 12, agility: 15, intelligence: 18, vitality: 14, charisma: 16 },
   elementalAffinity: 'Tech',
   status: { mood: 80, hunger: 60, energy: 75, happiness: 85, hygiene: 70, social: 90 },
