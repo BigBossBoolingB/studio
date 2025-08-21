@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview An AI flow to generate personalized push notification messages from a pet.
@@ -56,6 +55,7 @@ const prompt = ai.definePrompt({
   name: 'createNotificationPrompt',
   input: { schema: CreateNotificationInputSchema },
   output: { schema: CreateNotificationOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are an AI companion for a virtual pet game called CritterForge. Your job is to write a short, personalized push notification from the pet to its owner.
 
 The pet's name is {{{name}}}, a {{{species}}}.

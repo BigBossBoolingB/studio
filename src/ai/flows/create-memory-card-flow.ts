@@ -45,6 +45,7 @@ const prompt = ai.definePrompt({
   name: 'createMemoryCardPrompt',
   input: { schema: CreateMemoryCardInputSchema },
   output: { schema: CreateMemoryCardOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are an AI Memory Keeper for a virtual pet game. Your job is to take a description of a significant event in a pet's life and turn it into a "Memory Card" for a Spaced Repetition System. This helps the owner bond with their pet by remembering key moments.
 
 The card must have a clear "prompt" (a question) and a concise "answer".

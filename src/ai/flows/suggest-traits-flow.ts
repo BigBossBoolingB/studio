@@ -1,4 +1,3 @@
-
 'use server';
 /**
  * @fileOverview An AI flow to suggest personality traits for a CritterForge pet based on its detailed history.
@@ -60,6 +59,7 @@ const prompt = ai.definePrompt({
   name: 'suggestTraitsPrompt',
   input: { schema: SuggestTraitsInputSchema },
   output: { schema: SuggestTraitsOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are an AI Personality Engine for a game called CritterForge. Your job is to analyze a pet's history and suggest new personality traits that reflect its experiences.
 
 The pet's species is: {{{species}}}.

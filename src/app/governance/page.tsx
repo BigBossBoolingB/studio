@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Badge } from '@/components/ui/badge';
@@ -13,6 +12,7 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 // Mock Data based on the conceptual outline
 const MOCK_REFERENDA = [
@@ -49,8 +49,21 @@ const MOCK_TREASURY_PROPOSALS = [
     { id: 11, purpose: 'Q3 Marketing Budget', amount: '25,000 PTCN', status: 'Approved, Pending Payout' },
 ]
 
+const MOCK_TREASURY_BALANCE = 1234567;
+const MOCK_CROWDLOAN_GOAL = 1000000;
+const MOCK_CROWDLOAN_CONTRIBUTED = 450000;
+
 
 export default function GovernancePage() {
+    const [crowdloanProgress, setCrowdloanProgress] = useState(0);
+
+    useEffect(() => {
+        // Simulate crowdloan progress
+        const progress = (MOCK_CROWDLOAN_CONTRIBUTED / MOCK_CROWDLOAN_GOAL) * 100;
+        const timer = setTimeout(() => setCrowdloanProgress(progress), 500);
+        return () => clearTimeout(timer);
+    }, []);
+
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <header className="mb-8">
@@ -146,10 +159,10 @@ export default function GovernancePage() {
                   By contributing PTCN to the crowdloan, you help the project lease a parachain slot, enabling better performance and interoperability.
                 </p>
                 <div className="space-y-2">
-                  <Progress value={45} />
+                  <Progress value={crowdloanProgress} />
                   <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>450,000 / 1,000,000 PTCN</span>
-                    <span>45%</span>
+                    <span>{MOCK_CROWDLOAN_CONTRIBUTED.toLocaleString()} / {MOCK_CROWDLOAN_GOAL.toLocaleString()} PTCN</span>
+                    <span>{crowdloanProgress.toFixed(1)}%</span>
                   </div>
                 </div>
               </CardContent>
@@ -172,7 +185,7 @@ export default function GovernancePage() {
             <CardContent className="space-y-4">
                 <div className="text-center p-4 bg-secondary rounded-lg">
                     <p className="text-sm text-secondary-foreground">Current Balance</p>
-                    <p className="text-3xl font-bold">1,234,567 PTCN</p>
+                    <p className="text-3xl font-bold">{MOCK_TREASURY_BALANCE.toLocaleString()} PTCN</p>
                 </div>
                 <div>
                     <h4 className="font-semibold mb-2">Spending Proposals</h4>

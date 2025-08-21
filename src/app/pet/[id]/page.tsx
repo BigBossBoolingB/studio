@@ -1,4 +1,3 @@
-
 /**
  * @fileoverview This file defines the main pet profile page.
  * It serves as the central hub for all interactions with a specific pet.
@@ -23,6 +22,7 @@ import { PetBattleArenaCard } from '@/components/critter/PetBattleArenaCard';
 import { PetJobsCard } from '@/components/critter/PetJobsCard';
 import { PetTransferCard } from '@/components/critter/PetTransferCard';
 import { PetDayCareCard } from '@/components/critter/PetDayCareCard';
+import { PetProvider } from '@/context/PetContext';
 
 function PetProfileContent() {
   const {
@@ -31,7 +31,6 @@ function PetProfileContent() {
     state,
     inventory,
     opponents,
-    battleEnvironments,
     jobs,
     handleGetSuggestions,
     handleAcceptTrait,
@@ -124,6 +123,7 @@ function PetProfileContent() {
             onFinishTraining={handleFinishTraining}
           />
           <PetBattleArenaCard
+            pet={pet}
             opponents={opponents}
             selectedOpponent={state.selectedOpponent}
             onSelectOpponent={(opp) => handleStartBattle(opp!)}
@@ -150,7 +150,6 @@ function PetProfileContent() {
   );
 }
 
-import { PetProvider } from '@/context/PetContext';
 
 export default function PetProfilePage() {
   return (

@@ -1,4 +1,3 @@
-
 /**
  * @fileoverview A component that provides the UI for the Battle Arena feature.
  * It allows users to select an opponent and initiate a battle. It handles
@@ -25,14 +24,15 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, ChevronRight, Globe } from 'lucide-react';
+import { Loader, ChevronRight, Globe, Lock } from 'lucide-react';
 import { BattleOutput } from '@/ai/flows/battle-flow';
-import { OpponentType } from '@/app/pet/[id]/page';
+import { OpponentType, PetType } from '@/app/pet/[id]/page';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { BattleIcon } from '../icons/BattleIcon';
 
 interface PetBattleArenaCardProps {
+  pet: PetType;
   opponents: OpponentType[];
   selectedOpponent: OpponentType | null;
   onSelectOpponent: (opponent: OpponentType | null) => void;
@@ -42,7 +42,10 @@ interface PetBattleArenaCardProps {
   battleEnvironment: string;
 }
 
+const MIN_BATTLE_LEVEL = 3;
+
 export function PetBattleArenaCard({
+  pet,
   opponents,
   selectedOpponent,
   onSelectOpponent,
@@ -51,6 +54,8 @@ export function PetBattleArenaCard({
   onFinishBattle,
   battleEnvironment,
 }: PetBattleArenaCardProps) {
+  const isLocked = pet.level < MIN_BATTLE_LEVEL;
+
   const getOutcomeMessage = () => {
     if (!battleResult) return null;
     if (battleResult.winner === 'player') {
@@ -79,21 +84,35 @@ export function PetBattleArenaCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[200px] flex flex-col items-center justify-center">
-        {isBattling && !battleResult ? (
+        {isLocked ? (
+          <div className="flex flex-col items-center gap-4 text-center">
+            <Lock className="h-8 w-8 text-muted-foreground" />
+            <p className="font-bold text-lg">Arena Locked</p>
+            <p className="text-muted-foreground">
+              Your pet must reach Level {MIN_BATTLE_LEVEL} to enter the Battle Arena.
+            </p>
+          </div>
+        ) : isBattling && !battleResult ? (
           <div className="flex flex-col items-center gap-4 text-center">
             <Loader className="animate-spin h-8 w-8 text-primary" />
             <p className="text-muted-foreground">Battle in progress...</p>
             <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <Globe className="h-4 w-4"/>
-                Environment: <span className="font-semibold text-foreground">{battleEnvironment}</span>
+              <Globe className="h-4 w-4" />
+              Environment:{' '}
+              <span className="font-semibold text-foreground">
+                {battleEnvironment}
+              </span>
             </p>
           </div>
         ) : battleResult ? (
           <div className="w-full space-y-4 text-center">
             {getOutcomeMessage()}
             <p className="text-sm text-muted-foreground flex items-center justify-center gap-2">
-                <Globe className="h-4 w-4"/>
-                Fought in: <span className="font-semibold text-foreground">{battleEnvironment}</span>
+              <Globe className="h-4 w-4" />
+              Fought in:{' '}
+              <span className="font-semibold text-foreground">
+                {battleEnvironment}
+              </span>
             </p>
             <div className="text-base text-muted-foreground bg-secondary/50 p-4 rounded-md">
               <p>{battleResult.battleLog}</p>
@@ -133,7 +152,11 @@ export function PetBattleArenaCard({
         )}
       </CardContent>
       <CardFooter>
-        {battleResult ? (
+        {isLocked ? (
+           <Button className="w-full" disabled>
+             Locked
+           </Button>
+        ) : battleResult ? (
           <Button className="w-full" onClick={onFinishBattle}>
             Claim Reward <ChevronRight className="ml-2" />
           </Button>
