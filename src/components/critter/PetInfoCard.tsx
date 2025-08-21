@@ -20,12 +20,14 @@ import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
 import { PetType } from '@/app/pet/[id]/page';
 import { PetBadges } from './PetBadges';
+import { Badge } from '../ui/badge';
 
 interface PetInfoCardProps {
   pet: PetType;
+  isForSale: boolean;
 }
 
-export function PetInfoCard({ pet }: PetInfoCardProps) {
+export function PetInfoCard({ pet, isForSale }: PetInfoCardProps) {
   return (
     <Card className="glowing-border-hover">
       <CardHeader>
@@ -53,6 +55,9 @@ export function PetInfoCard({ pet }: PetInfoCardProps) {
             data-ai-hint="robot dog"
           />
           <PetBadges badges={pet.badges} />
+          {isForSale && (
+            <Badge className="absolute top-2 right-2" variant="destructive">For Sale</Badge>
+          )}
         </div>
         <div className="space-y-2">
           <div className="flex justify-between text-sm">

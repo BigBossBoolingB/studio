@@ -23,6 +23,7 @@ import { PetJobsCard } from '@/components/critter/PetJobsCard';
 import { PetTransferCard } from '@/components/critter/PetTransferCard';
 import { PetDayCareCard } from '@/components/critter/PetDayCareCard';
 import { PetProvider } from '@/context/PetContext';
+import { PetListForSaleCard } from '@/components/critter/PetListForSaleCard';
 
 function PetProfileContent() {
   const {
@@ -43,6 +44,7 @@ function PetProfileContent() {
     handleStartJob,
     handleFinishJob,
     handleTransfer,
+    handleListForSale,
     handleEnrollInDayCare,
     handleRetrieveFromDayCare,
     handleCompleteQuest,
@@ -86,9 +88,13 @@ function PetProfileContent() {
     <main className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-1">
-          <PetInfoCard pet={pet} />
+          <PetInfoCard pet={pet} isForSale={state.isForSale} />
           <PetStatusCard />
           <PetInventoryCard inventory={inventory} />
+          <PetListForSaleCard
+            onListForSale={handleListForSale}
+            isForSale={state.isForSale}
+          />
           <PetTransferCard
             onTransfer={handleTransfer}
             isTransferred={state.isTransferred}

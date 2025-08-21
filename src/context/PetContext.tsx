@@ -92,6 +92,7 @@ type PetPageState = {
   jobResult: PerformJobOutput | null;
   selectedJob: JobType | null;
   isTransferred: boolean;
+  isForSale: boolean;
   isBoarded: boolean;
 };
 
@@ -123,6 +124,7 @@ type PetAction =
   | { type: 'SET_JOB_RESULT'; payload: PerformJobOutput }
   | { type: 'FINISH_JOB' }
   | { type: 'TRANSFER_PET' }
+  | { type: 'LIST_FOR_SALE' }
   | { type: 'SET_BOARDED'; payload: boolean }
   | { type: 'SET_STATUS'; payload: PetType['status'] };
 
@@ -144,6 +146,7 @@ const initialState: AppState = {
   jobResult: null,
   selectedJob: null,
   isTransferred: false,
+  isForSale: false,
   isBoarded: false,
 };
 
@@ -168,6 +171,7 @@ const petReducer = (state: AppState, action: PetAction): AppState => {
     case 'SET_JOB_RESULT': return { ...state, jobResult: action.payload, isWorking: false };
     case 'FINISH_JOB': return { ...state, jobResult: null, selectedJob: null };
     case 'TRANSFER_PET': return { ...state, isTransferred: true };
+    case 'LIST_FOR_SALE': return { ...state, isForSale: true };
     case 'SET_BOARDED': return { ...state, isBoarded: action.payload };
     case 'SET_STATUS': return state.pet ? { ...state, pet: { ...state.pet, status: action.payload } } : state;
     default: return state;
@@ -198,6 +202,7 @@ interface PetContextType {
   handleStartJob: () => void;
   handleFinishJob: () => void;
   handleTransfer: (recipientAddress: string) => void;
+  handleListForSale: (price: number) => void;
   handleEnrollInDayCare: (service: any) => void;
   handleRetrieveFromDayCare: () => void;
   handleCompleteQuest: (questId: string) => void;
@@ -474,6 +479,18 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         toast({ title: 'Transfer Initiated!', description: `${pet.name} is on their way to a new home.` });
     }, [pet, toast]);
 
+    const handleListForSale = useCallback((price: number) => {
+        if (!pet) return;
+        if (price <= 0) {
+            toast({ variant: 'destructive', title: 'Listing Error', description: 'Price must be greater than zero.' });
+            return;
+        }
+        console.log(`Simulating listing ${pet.name} for sale for ${price} PTCN`);
+        dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Listed for sale for ${price} PTCN.`, ...pet.interactionHistory] } });
+        dispatch({ type: 'LIST_FOR_SALE' });
+        toast({ title: 'Pet Listed!', description: `${pet.name} is now listed in your shop for ${price} PTCN.` });
+    }, [pet, toast]);
+
     const handleEnrollInDayCare = useCallback((service: any) => {
         if (!pet) return;
         dispatch({ type: 'SET_BOARDED', payload: true });
@@ -541,6 +558,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
     handleStartJob,
     handleFinishJob,
     handleTransfer,
+    handleListForSale,
     handleEnrollInDayCare,
     handleRetrieveFromDayCare,
     handleCompleteQuest,
