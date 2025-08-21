@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/card';
 import { InventoryItemType } from '@/app/pet/[id]/page';
 import Image from 'next/image';
+import { InventoryIcon } from '../icons/InventoryIcon';
 
 interface PetInventoryCardProps {
   inventory: InventoryItemType[];
@@ -19,7 +20,10 @@ export function PetInventoryCard({ inventory }: PetInventoryCardProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Inventory</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <InventoryIcon className="text-primary"/>
+          Inventory
+        </CardTitle>
         <CardDescription>Items you can use with your pet.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">

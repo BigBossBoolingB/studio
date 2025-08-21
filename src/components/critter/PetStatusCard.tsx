@@ -19,6 +19,10 @@ import { EnergyIcon } from '../icons/EnergyIcon';
 import { HappinessIcon } from '../icons/HappinessIcon';
 import { HygieneIcon } from '../icons/HygieneIcon';
 import { SocialIcon } from '../icons/SocialIcon';
+import { FeedIcon } from '../icons/FeedIcon';
+import { PlayIcon } from '../icons/PlayIcon';
+import { GroomIcon } from '../icons/GroomIcon';
+import { SocializeIcon } from '../icons/SocializeIcon';
 
 export function PetStatusCard() {
   const { pet, inventory, handleInteraction } = usePet();
@@ -43,11 +47,6 @@ export function PetStatusCard() {
   const toyItem = findBestItem('toy');
   const groomingItem = findBestItem('grooming');
   const socialItem = findBestItem('social');
-
-  const renderButtonIcon = (item: ReturnType<typeof findBestItem>) => {
-    if (!item) return null;
-    return <Image src={item.image} alt={item.name} width={16} height={16} className="mr-2 object-contain" />
-  }
 
   return (
     <Card>
@@ -101,19 +100,19 @@ export function PetStatusCard() {
       </CardContent>
       <CardFooter className="grid grid-cols-2 gap-2">
           <Button onClick={() => foodItem && handleInteraction(foodItem)} disabled={!foodItem} size="sm">
-            {renderButtonIcon(foodItem)}
+            <FeedIcon />
             Feed
           </Button>
           <Button onClick={() => toyItem && handleInteraction(toyItem)} disabled={!toyItem} size="sm">
-            {renderButtonIcon(toyItem)}
+            <PlayIcon />
             Play
           </Button>
           <Button onClick={() => groomingItem && handleInteraction(groomingItem)} disabled={!groomingItem} size="sm">
-            {renderButtonIcon(groomingItem)}
+            <GroomIcon />
             Groom
           </Button>
           <Button onClick={() => socialItem && handleInteraction(socialItem)} disabled={!socialItem} size="sm">
-            {renderButtonIcon(socialItem)}
+            <SocializeIcon />
             Socialize
           </Button>
       </CardFooter>

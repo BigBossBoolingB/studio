@@ -31,11 +31,11 @@ import { QuestIcon } from '@/components/icons/QuestIcon';
 // DATA DEFINITIONS (Types and Mock Data)
 
 const MOCK_INVENTORY = [
-  { id: 'food_1', name: 'Basic Kibble', type: 'food' as const, value: 15, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble.png', xp: 5 },
-  { id: 'toy_1', name: 'Rubber Ball', type: 'toy' as const, value: 20, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball.png', xp: 10 },
-  { id: 'food_2', name: 'Premium Battery Pack', type: 'food' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery.png', xp: 15 },
-  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit.png', xp: 5 },
-  { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass.png', xp: 10 },
+  { id: 'food_1', name: 'Basic Kibble', type: 'food' as const, value: 15, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble-v2.png', xp: 5 },
+  { id: 'toy_1', name: 'Rubber Ball', type: 'toy' as const, value: 20, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball-v2.png', xp: 10 },
+  { id: 'food_2', name: 'Premium Battery Pack', type: 'food' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery-v2.png', xp: 15 },
+  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit-v2.png', xp: 5 },
+  { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass-v2.png', xp: 10 },
 ];
 
 const MOCK_QUESTS = [
@@ -51,7 +51,7 @@ const MOCK_JOBS = [
 ];
 
 const MOCK_PET_DATA = {
-  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/sparky_v3_unbg.png', level: 5, xp: 65, ptcn: 250,
+  id: '1', name: 'Sparky', species: 'RoboDog', owner: '0x123...abc', image: 'https://storage.googleapis.com/genkit-assets/critter-forge/final_sparky.png', level: 5, xp: 65, ptcn: 250,
   attributes: { strength: 12, agility: 15, intelligence: 18, vitality: 14, charisma: 16 },
   elementalAffinity: 'Tech',
   status: { mood: 80, hunger: 60, energy: 75, happiness: 85, hygiene: 70, social: 90 },
@@ -67,9 +67,9 @@ export type QuestType = typeof MOCK_QUESTS[0];
 export type JobType = typeof MOCK_JOBS[0];
 
 const MOCK_OPPONENTS = [
-    { id: 'opp_1', name: 'Rogue Drone', species: 'Security Bot', level: 3, attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 5, charisma: 2 }, personalityTraits: ['Aggressive'], reward: { xp: 25 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v2-drone.png', dataAiHint: 'security robot' },
-    { id: 'opp_2', name: 'Byte', species: 'PixelCat', level: 5, attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12, charisma: 14 }, personalityTraits: ['Timid'], reward: { xp: 50 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v2-byte.png', dataAiHint: 'pixel cat' },
-    { id: 'opp_3', name: 'Goliath', species: 'Rock Golem', level: 8, attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20, charisma: 5 }, personalityTraits: ['Sturdy'], reward: { xp: 100 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/v2-goliath.png', dataAiHint: 'rock golem' },
+    { id: 'opp_1', name: 'Rogue Drone', species: 'Security Bot', level: 3, attributes: { strength: 10, agility: 12, intelligence: 10, vitality: 5, charisma: 2 }, personalityTraits: ['Aggressive'], reward: { xp: 25 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/final_drone.png', dataAiHint: 'security robot' },
+    { id: 'opp_2', name: 'Byte', species: 'PixelCat', level: 5, attributes: { strength: 11, agility: 18, intelligence: 15, vitality: 12, charisma: 14 }, personalityTraits: ['Timid'], reward: { xp: 50 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/final_byte.png', dataAiHint: 'pixel cat' },
+    { id: 'opp_3', name: 'Goliath', species: 'Rock Golem', level: 8, attributes: { strength: 25, agility: 5, intelligence: 8, vitality: 20, charisma: 5 }, personalityTraits: ['Sturdy'], reward: { xp: 100 }, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/final_goliath.png', dataAiHint: 'rock golem' },
 ];
 export type OpponentType = typeof MOCK_OPPONENTS[0];
 
