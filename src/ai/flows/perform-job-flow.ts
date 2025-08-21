@@ -59,6 +59,7 @@ const prompt = ai.definePrompt({
   name: 'performJobPrompt',
   input: { schema: PerformJobInputSchema },
   output: { schema: PerformJobOutputSchema },
+  model: 'googleai/gemini-1.5-flash-latest',
   prompt: `You are a job supervisor for a game called CritterForge. Your job is to describe a pet's performance at a job and calculate its earnings.
 
 The pet is {{{name}}}, a {{{species}}}.
