@@ -25,6 +25,49 @@ import { PetTransferCard } from '@/components/critter/PetTransferCard';
 import { PetDayCareCard } from '@/components/critter/PetDayCareCard';
 import { PetProvider } from '@/context/PetContext';
 import { PetListForSaleCard } from '@/components/critter/PetListForSaleCard';
+import { DayCareServiceType, JobType, OpponentType, BadgeType, InventoryItemType, QuestType as QuestTypeDefinition } from '@/context/PetContext';
+import { TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
+import { BattleOutput } from '@/ai/flows/battle-flow';
+import { PerformJobOutput } from '@/ai/flows/perform-job-flow';
+
+
+export type PetType = {
+  id: string;
+  name: string;
+  species: string;
+  owner: string;
+  image: string;
+  level: number;
+  xp: number;
+  ptcn: number;
+  attributes: {
+    strength: number;
+    agility: number;
+    intelligence: number;
+    vitality: number;
+    charisma: number;
+  };
+  elementalAffinity: string;
+  status: {
+    mood: number;
+    hunger: number;
+    energy: number;
+    happiness: number;
+    hygiene: number;
+    social: number;
+  };
+  timestamps: {
+    lastFed: number;
+    lastPlayed: number;
+    lastGroomed: number;
+    lastSocialized: number;
+  };
+  personalityTraits: string[];
+  interactionHistory: string[];
+  badges: BadgeType[];
+};
+
+export type QuestType = QuestTypeDefinition;
 
 function PetProfileContent() {
   const {
@@ -133,7 +176,7 @@ function PetProfileContent() {
             pet={pet}
             opponents={opponents}
             selectedOpponent={state.selectedOpponent}
-            onSelectOpponent={(opp) => handleStartBattle(opp!)}
+            onSelectOpponent={(opp: OpponentType | null) => handleStartBattle(opp!)}
             isBattling={state.isBattling}
             battleResult={state.battleResult}
             onFinishBattle={handleFinishBattle}
@@ -142,7 +185,7 @@ function PetProfileContent() {
           <PetAttributesCard attributes={pet.attributes} />
           <PetElementalAffinityCard elementalAffinity={pet.elementalAffinity} />
           <PetPersonalityCard traits={pet.personalityTraits} />
-          <PetQuestsCard quests={quests} onCompleteQuest={handleCompleteQuest} />
+          <PetQuestsCard quests={quests.filter(q => q.id !== 'quest_runaway')} onCompleteQuest={handleCompleteQuest} />
           <PetEvolutionCard
             isLoading={state.isLoading}
             suggestions={state.suggestions}

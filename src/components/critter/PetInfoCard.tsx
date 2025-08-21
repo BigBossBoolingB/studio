@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview This component displays the primary information about a pet.
  * It includes the pet's name, species, level, image, and current balance of PetCoin (PTCN).
@@ -18,7 +19,7 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import Image from 'next/image';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType } from '@/context/PetContext';
 import { PetBadges } from './PetBadges';
 import { Badge } from '../ui/badge';
 

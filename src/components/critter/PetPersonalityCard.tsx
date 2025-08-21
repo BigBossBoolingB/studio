@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -8,7 +9,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType } from '@/context/PetContext';
 
 interface PetPersonalityCardProps {
   traits: PetType['personalityTraits'];

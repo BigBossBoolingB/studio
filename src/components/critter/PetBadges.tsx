@@ -1,7 +1,7 @@
 
 'use client';
 
-import { BadgeType } from '@/app/pet/[id]/page';
+import { BadgeType } from '@/context/PetContext';
 import {
   Tooltip,
   TooltipContent,

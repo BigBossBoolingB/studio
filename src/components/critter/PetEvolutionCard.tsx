@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader, ChevronRight } from 'lucide-react';
 import { SuggestTraitsOutput } from '@/ai/flows/suggest-traits-flow';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType } from '@/context/PetContext';
 import { EvolutionIcon } from '../icons/EvolutionIcon';
 
 interface PetEvolutionCardProps {

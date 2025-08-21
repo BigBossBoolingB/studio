@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -6,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType } from '@/context/PetContext';
 
 interface PetHistoryCardProps {
   history: PetType['interactionHistory'];

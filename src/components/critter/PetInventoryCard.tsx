@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { InventoryItemType } from '@/app/pet/[id]/page';
+import { InventoryItemType } from '@/context/PetContext';
 import Image from 'next/image';
 import { InventoryIcon } from '../icons/InventoryIcon';
 

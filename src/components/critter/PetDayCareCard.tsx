@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LogIn, LogOut } from 'lucide-react';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType, DayCareServiceType as DayCareServiceTypeImport } from '@/context/PetContext';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { DayCareIcon } from '../icons/DayCareIcon';

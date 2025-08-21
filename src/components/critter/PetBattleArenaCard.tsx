@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview A component that provides the UI for the Battle Arena feature.
  * It allows users to select an opponent and initiate a battle. It handles
@@ -26,7 +27,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader, ChevronRight, Globe, Lock } from 'lucide-react';
 import { BattleOutput } from '@/ai/flows/battle-flow';
-import { OpponentType, PetType } from '@/app/pet/[id]/page';
+import { OpponentType, PetType } from '@/context/PetContext';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { BattleIcon } from '../icons/BattleIcon';

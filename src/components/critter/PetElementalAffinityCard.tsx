@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { PetType } from '@/app/pet/[id]/page';
+import { PetType } from '@/context/PetContext';
 import { FireIcon } from '../icons/FireIcon';
 import { WaterIcon } from '../icons/WaterIcon';
 import { TechIcon } from '../icons/TechIcon';

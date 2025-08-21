@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Loader, Star, ChevronRight } from 'lucide-react';
 import { PerformJobOutput } from '@/ai/flows/perform-job-flow';
-import { JobType } from '@/app/pet/[id]/page';
+import { JobType } from '@/context/PetContext';
 import { cn } from '@/lib/utils';
 import { JobsIcon } from '../icons/JobsIcon';
 
