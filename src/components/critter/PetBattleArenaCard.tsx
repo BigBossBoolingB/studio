@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview A component that provides the UI for the Battle Arena feature.
  * It allows users to select an opponent and initiate a battle. It handles
@@ -24,11 +25,12 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Swords, Shield, ChevronRight, Globe } from 'lucide-react';
+import { Loader, ChevronRight, Globe } from 'lucide-react';
 import { BattleOutput } from '@/ai/flows/battle-flow';
 import { OpponentType } from '@/app/pet/[id]/page';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
+import { BattleIcon } from '../icons/BattleIcon';
 
 interface PetBattleArenaCardProps {
   opponents: OpponentType[];
@@ -69,7 +71,7 @@ export function PetBattleArenaCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Swords className="text-primary" />
+          <BattleIcon className="text-primary" />
           Battle Arena
         </CardTitle>
         <CardDescription>
@@ -141,7 +143,7 @@ export function PetBattleArenaCard({
             onClick={() => onSelectOpponent(selectedOpponent)}
             disabled={isBattling || !selectedOpponent}
           >
-            <Swords className="mr-2" />
+            <BattleIcon className="mr-2" />
             Start Battle
           </Button>
         )}

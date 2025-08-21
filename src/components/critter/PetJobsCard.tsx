@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -9,10 +10,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Briefcase, Star, ChevronRight } from 'lucide-react';
+import { Loader, Star, ChevronRight } from 'lucide-react';
 import { PerformJobOutput } from '@/ai/flows/perform-job-flow';
 import { JobType } from '@/app/pet/[id]/page';
 import { cn } from '@/lib/utils';
+import { JobsIcon } from '../icons/JobsIcon';
 
 interface PetJobsCardProps {
   jobs: JobType[];
@@ -38,7 +40,7 @@ export function PetJobsCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Briefcase className="text-primary" />
+          <JobsIcon className="text-primary" />
           Available Jobs
         </CardTitle>
         <CardDescription>
@@ -102,7 +104,7 @@ export function PetJobsCard({
             onClick={onStartJob}
             disabled={isWorking || !selectedJob}
           >
-            <Briefcase className="mr-2" />
+            <JobsIcon className="mr-2" />
             Start Job
           </Button>
         )}

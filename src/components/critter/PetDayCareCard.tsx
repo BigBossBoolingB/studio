@@ -10,10 +10,11 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Bed, LogIn, LogOut, Sun } from 'lucide-react';
+import { LogIn, LogOut } from 'lucide-react';
 import { PetType } from '@/app/pet/[id]/page';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { DayCareIcon } from '../icons/DayCareIcon';
 
 export const MOCK_SERVICES = [
     {
@@ -54,7 +55,7 @@ export function PetDayCareCard({
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <Bed className="text-primary" />
+                    <DayCareIcon className="text-primary" />
                     Pet Day Care
                 </CardTitle>
                 <CardDescription>
@@ -81,7 +82,7 @@ export function PetDayCareCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Bed className="text-primary" />
+          <DayCareIcon className="text-primary" />
           Pet Day Care
         </CardTitle>
         <CardDescription>

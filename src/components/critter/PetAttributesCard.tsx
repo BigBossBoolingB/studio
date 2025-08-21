@@ -8,8 +8,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { BrainCircuit, Dumbbell, HeartPulse, Zap, Smile } from 'lucide-react';
 import { PetType } from '@/app/pet/[id]/page';
+import { IntelligenceIcon } from '../icons/IntelligenceIcon';
+import { StrengthIcon } from '../icons/StrengthIcon';
+import { AgilityIcon } from '../icons/AgilityIcon';
+import { VitalityIcon } from '../icons/VitalityIcon';
+import { CharismaIcon } from '../icons/CharismaIcon';
 
 interface PetAttributesCardProps {
   attributes: PetType['attributes'];
@@ -26,27 +30,27 @@ export function PetAttributesCard({ attributes }: PetAttributesCardProps) {
       </CardHeader>
       <CardContent className="grid grid-cols-2 gap-4">
         <div className="flex items-center gap-2">
-          <Dumbbell className="text-accent" />
+          <StrengthIcon className="text-accent" />
           <span className="font-semibold">Strength:</span>
           <span>{attributes.strength}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Zap className="text-accent" />
+          <AgilityIcon className="text-accent" />
           <span className="font-semibold">Agility:</span>
           <span>{attributes.agility}</span>
         </div>
         <div className="flex items-center gap-2">
-          <BrainCircuit className="text-accent" />
+          <IntelligenceIcon className="text-accent" />
           <span className="font-semibold">Intelligence:</span>
           <span>{attributes.intelligence}</span>
         </div>
         <div className="flex items-center gap-2">
-          <HeartPulse className="text-accent" />
+          <VitalityIcon className="text-accent" />
           <span className="font-semibold">Vitality:</span>
           <span>{attributes.vitality}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Smile className="text-accent" />
+          <CharismaIcon className="text-accent" />
           <span className="font-semibold">Charisma:</span>
           <span>{attributes.charisma}</span>
         </div>

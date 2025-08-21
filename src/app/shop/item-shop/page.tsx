@@ -11,8 +11,8 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
+import { ItemShopIcon } from '@/components/icons/ItemShopIcon';
 
 const shopItems = [
   {
@@ -98,7 +98,7 @@ export default function ItemShopPage() {
             <CardFooter className="flex-col items-start gap-4">
               <p className="font-bold text-xl">{item.price} PTCN</p>
               <Button className="w-full" onClick={() => handleBuyItem(item.name)}>
-                <ShoppingCart className="mr-2" />
+                <ItemShopIcon className="mr-2" />
                 Buy Now
               </Button>
             </CardFooter>
@@ -108,5 +108,3 @@ export default function ItemShopPage() {
     </main>
   );
 }
-
-    

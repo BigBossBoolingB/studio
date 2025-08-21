@@ -24,10 +24,12 @@ import {
 } from '@/components/ui/select';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { generatePetImage } from '@/ai/flows/generate-pet-image-flow';
-import { Sparkles, Loader, Dices } from 'lucide-react';
+import { Loader } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { generateSlug } from 'random-word-slugs';
+import { GenerateIcon } from '@/components/icons/GenerateIcon';
+import { RandomizeIcon } from '@/components/icons/RandomizeIcon';
 
 const speciesOptions = [
   'RoboDog',
@@ -215,11 +217,11 @@ export default function CreatePetPage() {
                 </CardContent>
                  <CardFooter className="flex gap-2">
                     <Button type="submit" className="w-full" disabled={isGenerating || !canGenerate}>
-                        {isGenerating ? <Loader className="animate-spin" /> : <Sparkles />}
+                        {isGenerating ? <Loader className="animate-spin" /> : <GenerateIcon />}
                         Generate Image ({MAX_GENERATIONS - generationCount} left)
                     </Button>
                     <Button type="button" variant="outline" onClick={handleRandomize} disabled={isGenerating}>
-                        <Dices/>
+                        <RandomizeIcon/>
                     </Button>
                 </CardFooter>
             </Card>

@@ -10,7 +10,8 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { QuestType } from '@/app/pet/[id]/page';
-import { CheckCircle2, Trophy } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { QuestIcon } from '../icons/QuestIcon';
 
 interface PetQuestsCardProps {
   quests: QuestType[];
@@ -28,7 +29,7 @@ export function PetQuestsCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Trophy className="text-yellow-400" />
+          <QuestIcon className="text-yellow-400" />
           Active Quests
         </CardTitle>
         <CardDescription>

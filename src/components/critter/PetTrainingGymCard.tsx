@@ -10,8 +10,9 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Dumbbell, Star, ChevronRight } from 'lucide-react';
+import { Loader, Star, ChevronRight } from 'lucide-react';
 import { TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
+import { TrainingIcon } from '../icons/TrainingIcon';
 
 interface PetTrainingGymCardProps {
   isTraining: boolean;
@@ -31,7 +32,7 @@ export function PetTrainingGymCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Dumbbell className="text-primary" />
+          <TrainingIcon className="text-primary" />
           Training Gym
         </CardTitle>
         <CardDescription>
@@ -71,7 +72,7 @@ export function PetTrainingGymCard({
             </Button>
         ) : (
           <Button className="w-full" onClick={onStartTraining} disabled={isTraining}>
-            <Dumbbell className="mr-2" />
+            <TrainingIcon className="mr-2" />
             Start Training Session
           </Button>
         )}

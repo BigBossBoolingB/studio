@@ -8,22 +8,27 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { Flame, Waves, Bot, Leaf } from 'lucide-react';
 import { PetType } from '@/app/pet/[id]/page';
+import { FireIcon } from '../icons/FireIcon';
+import { WaterIcon } from '../icons/WaterIcon';
+import { TechIcon } from '../icons/TechIcon';
+import { NatureIcon } from '../icons/NatureIcon';
 
 interface PetElementalAffinityCardProps {
   elementalAffinity: PetType['elementalAffinity'];
 }
 
 const elementIcons: { [key: string]: React.ElementType } = {
-    Fire: Flame,
-    Water: Waves,
-    Tech: Bot,
-    Nature: Leaf,
+    Fire: FireIcon,
+    Water: WaterIcon,
+    Tech: TechIcon,
+    Nature: NatureIcon,
+    Light: NatureIcon, // Placeholder
+    Shadow: NatureIcon, // Placeholder
 };
 
 export function PetElementalAffinityCard({ elementalAffinity }: PetElementalAffinityCardProps) {
-  const Icon = elementIcons[elementalAffinity] || Leaf;
+  const Icon = elementIcons[elementalAffinity] || NatureIcon;
 
   return (
     <Card>

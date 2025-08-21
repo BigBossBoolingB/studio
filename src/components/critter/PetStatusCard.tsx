@@ -11,9 +11,14 @@ import {
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
-import { Heart, Utensils, Zap, Sparkles, Users } from 'lucide-react';
 import Image from 'next/image';
 import { usePet } from '@/context/PetContext';
+import { MoodIcon } from '../icons/MoodIcon';
+import { HungerIcon } from '../icons/HungerIcon';
+import { EnergyIcon } from '../icons/EnergyIcon';
+import { HappinessIcon } from '../icons/HappinessIcon';
+import { HygieneIcon } from '../icons/HygieneIcon';
+import { SocialIcon } from '../icons/SocialIcon';
 
 export function PetStatusCard() {
   const { pet, inventory, handleInteraction } = usePet();
@@ -53,42 +58,42 @@ export function PetStatusCard() {
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Heart className="text-pink-400" />
+            <MoodIcon className="text-pink-400" />
             <span>Mood</span>
           </div>
           <Progress value={status.mood} className="w-1/2" indicatorClassName={getProgressColor(status.mood)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Utensils className="text-yellow-400" />
+            <HungerIcon className="text-yellow-400" />
             <span>Hunger</span>
           </div>
           <Progress value={status.hunger} className="w-1/2" indicatorClassName={getProgressColor(status.hunger)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Zap className="text-blue-400" />
+            <EnergyIcon className="text-blue-400" />
             <span>Energy</span>
           </div>
           <Progress value={status.energy} className="w-1/2" indicatorClassName={getProgressColor(status.energy)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="text-teal-400" />
+            <HappinessIcon className="text-teal-400" />
             <span>Happiness</span>
           </div>
           <Progress value={status.happiness} className="w-1/2" indicatorClassName={getProgressColor(status.happiness)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="text-purple-400" />
+            <HygieneIcon className="text-purple-400" />
             <span>Hygiene</span>
           </div>
           <Progress value={status.hygiene} className="w-1/2" indicatorClassName={getProgressColor(status.hygiene)}/>
         </div>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="text-orange-400" />
+            <SocialIcon className="text-orange-400" />
             <span>Social</span>
           </div>
           <Progress value={status.social} className="w-1/2" indicatorClassName={getProgressColor(status.social)}/>

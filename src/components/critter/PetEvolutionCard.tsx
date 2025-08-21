@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -9,9 +10,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Sparkles, ChevronRight } from 'lucide-react';
+import { Loader, ChevronRight } from 'lucide-react';
 import { SuggestTraitsOutput } from '@/ai/flows/suggest-traits-flow';
 import { PetType } from '@/app/pet/[id]/page';
+import { EvolutionIcon } from '../icons/EvolutionIcon';
 
 interface PetEvolutionCardProps {
   isLoading: boolean;
@@ -32,7 +34,7 @@ export function PetEvolutionCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sparkles className="text-primary" />
+          <EvolutionIcon className="text-primary" />
           AI-Powered Evolution
         </CardTitle>
         <CardDescription>
@@ -89,7 +91,7 @@ export function PetEvolutionCard({
           {isLoading ? (
             <Loader className="animate-spin mr-2" />
           ) : (
-            <Sparkles className="mr-2" />
+            <EvolutionIcon className="mr-2" />
           )}
           Get Trait Suggestions
         </Button>

@@ -23,9 +23,10 @@ import { trainInGym, TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
 import { battle, BattleOutput } from '@/ai/flows/battle-flow';
 import { performJob, PerformJobOutput } from '@/ai/flows/perform-job-flow';
 import { Message } from '@/components/critter/PetChatCard';
-import { Medal, Search, Sparkles } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
+import { QuestIcon } from '@/components/icons/QuestIcon';
 
 // DATA DEFINITIONS (Types and Mock Data)
 
@@ -38,8 +39,8 @@ const MOCK_INVENTORY = [
 ];
 
 const MOCK_QUESTS = [
-    { id: 'quest_1', title: 'Neighborhood Watch', description: 'Patrol the perimeter to keep the area safe.', reward: { xp: 50 }, status: 'active' as 'active' | 'completed', icon: Medal, },
-    { id: 'quest_2', title: 'Drone Menace', description: 'A rogue drone is causing trouble. Take it down!', reward: { xp: 75 }, status: 'active' as 'active' | 'completed', icon: Medal, }
+    { id: 'quest_1', title: 'Neighborhood Watch', description: 'Patrol the perimeter to keep the area safe.', reward: { xp: 50 }, status: 'active' as 'active' | 'completed', icon: QuestIcon, },
+    { id: 'quest_2', title: 'Drone Menace', description: 'A rogue drone is causing trouble. Take it down!', reward: { xp: 75 }, status: 'active' as 'active' | 'completed', icon: QuestIcon, }
 ];
 
 const MOCK_JOBS = [

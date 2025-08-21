@@ -10,9 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { PawPrint, Store, Vote, Bot, PlusCircle, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import Image from 'next/image';
+import { PetIcon } from "@/components/icons/PetIcon";
+import { CreatePetIcon } from "@/components/icons/CreatePetIcon";
+import { AdoptPetIcon } from "@/components/icons/AdoptPetIcon";
+import { ItemShopIcon } from "@/components/icons/ItemShopIcon";
+import { GovernanceIcon } from "@/components/icons/GovernanceIcon";
 
 export default function Home() {
 
@@ -32,7 +36,7 @@ export default function Home() {
         <Card className="flex flex-col md:col-span-2 glowing-border-hover shimmer">
           <CardHeader>
              <CardTitle className="flex items-center gap-3 text-2xl">
-                <Bot className="text-primary"/>
+                <PetIcon className="text-primary"/>
                 Meet Your First Critter
             </CardTitle>
             <CardDescription>
@@ -56,7 +60,7 @@ export default function Home() {
             <Card className="flex flex-col h-full glowing-border-hover">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <PlusCircle />
+                    <CreatePetIcon />
                     New Critter
                 </CardTitle>
                 <CardDescription>
@@ -69,7 +73,7 @@ export default function Home() {
                 </Button>
                 <Button asChild className="w-full" variant="outline">
                    <Link href="/pet/adopt">
-                    <PawPrint />
+                    <AdoptPetIcon />
                     Visit Adoption Center
                   </Link>
                 </Button>
@@ -81,7 +85,7 @@ export default function Home() {
         <Card className="glowing-border-hover">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-                <ShoppingCart/>
+                <ItemShopIcon />
                 Item Shop
             </CardTitle>
             <CardDescription>
@@ -91,7 +95,7 @@ export default function Home() {
           <CardFooter>
             <Button asChild className="w-full" variant="outline">
               <Link href="/shop/item-shop">
-                <Store />
+                <ItemShopIcon />
                 Go to Item Shop
               </Link>
             </Button>
@@ -100,7 +104,7 @@ export default function Home() {
         <Card className="glowing-border-hover">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-                <Vote />
+                <GovernanceIcon />
                 Governance
             </CardTitle>
             <CardDescription>
@@ -110,7 +114,7 @@ export default function Home() {
           <CardFooter>
             <Button asChild className="w-full" variant="outline">
               <Link href="/governance">
-                <Vote />
+                <GovernanceIcon />
                 Go to Governance Portal
               </Link>
             </Button>

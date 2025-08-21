@@ -6,6 +6,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { Sidebar, SidebarProvider, SidebarInset, SidebarTrigger, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { Bot, Home, PlusCircle, ShoppingCart, Vote } from "lucide-react";
 import Link from "next/link";
+import { HomeIcon } from "@/components/icons/HomeIcon";
+import { PetIcon } from "@/components/icons/PetIcon";
+import { CreatePetIcon } from "@/components/icons/CreatePetIcon";
+import { ItemShopIcon } from "@/components/icons/ItemShopIcon";
+import { GovernanceIcon } from "@/components/icons/GovernanceIcon";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -29,7 +34,7 @@ export default function RootLayout({
           <Sidebar>
             <div className="p-4 flex flex-col h-full">
               <div className="p-2 mb-4 flex items-center gap-2">
-                <Bot size={28} className="text-primary"/>
+                <PetIcon className="h-7 w-7 text-primary" />
                 <h2 className="text-2xl font-bold tracking-tighter">CritterForge</h2>
               </div>
               
@@ -37,7 +42,7 @@ export default function RootLayout({
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/">
-                      <Home />
+                      <HomeIcon />
                       Home
                     </Link>
                   </SidebarMenuButton>
@@ -45,7 +50,7 @@ export default function RootLayout({
                  <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/pet/1">
-                      <Bot />
+                      <PetIcon />
                       Sparky's Profile
                     </Link>
                   </SidebarMenuButton>
@@ -53,7 +58,7 @@ export default function RootLayout({
                  <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/pet/create">
-                      <PlusCircle />
+                      <CreatePetIcon />
                       Create Pet
                     </Link>
                   </SidebarMenuButton>
@@ -61,7 +66,7 @@ export default function RootLayout({
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/shop/item-shop">
-                      <ShoppingCart />
+                      <ItemShopIcon />
                       Item Shop
                     </Link>
                   </SidebarMenuButton>
@@ -69,7 +74,7 @@ export default function RootLayout({
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
                     <Link href="/governance">
-                      <Vote />
+                      <GovernanceIcon />
                       Governance
                     </Link>
                   </SidebarMenuButton>

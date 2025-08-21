@@ -1,3 +1,4 @@
+
 /**
  * @fileoverview A component for the chat interface between a user and their pet.
  * It displays the conversation history and provides an input field for sending new messages.
@@ -24,9 +25,10 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, MessageSquare } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ChatIcon } from '../icons/ChatIcon';
 
 export interface Message {
   role: 'user' | 'model';
@@ -68,7 +70,7 @@ export function PetChatCard({ petName, messages, isTyping, onSendMessage }: PetC
     <Card className="flex flex-col h-[480px]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <MessageSquare className="text-primary"/>
+            <ChatIcon className="text-primary"/>
             Chat with {petName}
         </CardTitle>
         <CardDescription>
