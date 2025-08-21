@@ -158,6 +158,7 @@ function PetProfileContent() {
             onRetrieve={handleRetrieveFromDayCare}
           />
           <PetJobsCard
+            pet={pet}
             jobs={jobs}
             selectedJob={state.selectedJob}
             onSelectJob={handleSelectJob}

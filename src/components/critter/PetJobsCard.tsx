@@ -10,13 +10,20 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader, Star, ChevronRight } from 'lucide-react';
+import { Loader, Star, ChevronRight, Lock } from 'lucide-react';
 import { PerformJobOutput } from '@/ai/flows/perform-job-flow';
-import { JobType } from '@/context/PetContext';
+import { JobType, PetType } from '@/context/PetContext';
 import { cn } from '@/lib/utils';
 import { JobsIcon } from '../icons/JobsIcon';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface PetJobsCardProps {
+  pet: PetType;
   jobs: JobType[];
   selectedJob: JobType | null;
   onSelectJob: (job: JobType | null) => void;
@@ -27,6 +34,7 @@ interface PetJobsCardProps {
 }
 
 export function PetJobsCard({
+  pet,
   jobs,
   selectedJob,
   onSelectJob,
@@ -35,7 +43,6 @@ export function PetJobsCard({
   onStartJob,
   onFinishJob,
 }: PetJobsCardProps) {
-  
   return (
     <Card>
       <CardHeader>
@@ -44,7 +51,8 @@ export function PetJobsCard({
           Available Jobs
         </CardTitle>
         <CardDescription>
-          Put your pet to work to earn PTCN and XP. Better stats lead to better rewards.
+          Put your pet to work to earn PTCN and XP. Better stats lead to better
+          rewards.
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[200px] flex flex-col items-center justify-center">
@@ -66,31 +74,56 @@ export function PetJobsCard({
             </div>
           </div>
         ) : (
-          <div className="w-full space-y-4">
-            <h4 className="font-semibold text-center">Choose a Job</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {jobs.map((job) => (
-                <div
-                  key={job.id}
-                  onClick={() => onSelectJob(job)}
-                  className={cn(
-                    'p-3 border-2 rounded-lg cursor-pointer transition-all text-center',
-                    selectedJob?.id === job.id
-                      ? 'border-primary bg-primary/10'
-                      : 'border-transparent hover:border-primary/50'
-                  )}
-                >
-                  <p className="font-bold">{job.title}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Requires: {job.requiredAttribute}
-                  </p>
-                  <p className="text-sm text-primary font-semibold mt-1">
-                    ~{job.baseReward} PTCN
-                  </p>
-                </div>
-              ))}
+          <TooltipProvider>
+            <div className="w-full space-y-4">
+              <h4 className="font-semibold text-center">Choose a Job</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {jobs.map((job) => {
+                  const isLocked = pet.level < job.requiredLevel;
+                  const canSelect = !isLocked && !isWorking;
+
+                  return (
+                    <Tooltip key={job.id}>
+                      <TooltipTrigger asChild>
+                        <div
+                          onClick={() => canSelect && onSelectJob(job)}
+                          className={cn(
+                            'p-3 border-2 rounded-lg transition-all text-center relative',
+                            isLocked && 'opacity-50 cursor-not-allowed',
+                            !isLocked && 'cursor-pointer',
+                            selectedJob?.id === job.id
+                              ? 'border-primary bg-primary/10'
+                              : 'border-transparent',
+                            !isLocked && 'hover:border-primary/50'
+                          )}
+                        >
+                          {isLocked && (
+                            <div className="absolute top-1 right-1 bg-background/50 p-1 rounded-full">
+                                <Lock className="h-3 w-3" />
+                            </div>
+                          )}
+                          <p className="font-bold">{job.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                            Requires: {job.requiredAttribute}
+                          </p>
+                          <p className="text-sm text-primary font-semibold mt-1">
+                            ~{job.baseReward} PTCN
+                          </p>
+                        </div>
+                      </TooltipTrigger>
+                      {isLocked && (
+                        <TooltipContent>
+                          <p>
+                            Requires Level {job.requiredLevel}
+                          </p>
+                        </TooltipContent>
+                      )}
+                    </Tooltip>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          </TooltipProvider>
         )}
       </CardContent>
       <CardFooter>

@@ -46,10 +46,10 @@ const MOCK_QUESTS = [
 ];
 
 const MOCK_JOBS = [
-    { id: 'job_1', title: 'Crystal Mining', description: 'Mine for rare crystals in the Geothermal Vents.', requiredAttribute: 'strength' as const, baseReward: 50, },
-    { id: 'job_2', title: 'Bioluminescent Guide', description: 'Guide travelers through the dark Flooded Caverns.', requiredAttribute: 'charisma' as const, baseReward: 75, },
-    { id: 'job_3', title: 'Herbalist Assistant', description: 'Find and collect rare herbs in the Crystal Garden.', requiredAttribute: 'intelligence' as const, baseReward: 60, },
-    { id: 'job_4', title: 'Network Sentry', description: 'Monitor network traffic for anomalies and help secure the chain.', requiredAttribute: 'intelligence' as const, baseReward: 100, }
+    { id: 'job_1', title: 'Crystal Mining', description: 'Mine for rare crystals in the Geothermal Vents.', requiredAttribute: 'strength' as const, baseReward: 50, requiredLevel: 1 },
+    { id: 'job_2', title: 'Bioluminescent Guide', description: 'Guide travelers through the dark Flooded Caverns.', requiredAttribute: 'charisma' as const, baseReward: 75, requiredLevel: 3 },
+    { id: 'job_3', title: 'Herbalist Assistant', description: 'Find and collect rare herbs in the Crystal Garden.', requiredAttribute: 'intelligence' as const, baseReward: 60, requiredLevel: 5 },
+    { id: 'job_4', title: 'Network Sentry', description: 'Monitor network traffic for anomalies and help secure the chain.', requiredAttribute: 'intelligence' as const, baseReward: 100, requiredLevel: 8 },
 ];
 
 const MOCK_PET_DATA = {
