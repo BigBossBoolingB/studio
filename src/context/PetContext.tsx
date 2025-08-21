@@ -1,3 +1,4 @@
+
 'use client';
 import {
   createContext,
@@ -30,11 +31,11 @@ import { QuestIcon } from '@/components/icons/QuestIcon';
 // DATA DEFINITIONS (Types and Mock Data)
 
 const MOCK_INVENTORY = [
-  { id: 'food_1', name: 'Basic Kibble', type: 'food' as const, value: 15, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble-v2.png', xp: 5 },
-  { id: 'toy_1', name: 'Rubber Ball', type: 'toy' as const, value: 20, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball-v2.png', xp: 10 },
-  { id: 'food_2', name: 'Premium Battery Pack', type: 'food' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery-v2.png', xp: 15 },
-  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit-v2.png', xp: 5 },
-  { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass-v2.png', xp: 10 },
+  { id: 'food_1', name: 'Basic Kibble', type: 'food' as const, value: 15, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-kibble.png', xp: 5 },
+  { id: 'toy_1', name: 'Rubber Ball', type: 'toy' as const, value: 20, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-ball.png', xp: 10 },
+  { id: 'food_2', name: 'Premium Battery Pack', type: 'food' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-battery.png', xp: 15 },
+  { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit.png', xp: 5 },
+  { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass.png', xp: 10 },
 ];
 
 const MOCK_QUESTS = [
@@ -314,26 +315,6 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: 'SET_PET', payload: { ...pet, status: newStatus, interactionHistory: newHistory, xp: newXp, level: newLevel, timestamps: newTimestamps } });
         dispatch({ type: 'SET_INVENTORY', payload: inventory.filter(i => i.id !== item.id) });
     }, [pet, inventory]);
-    
-    const handleCompleteQuest = useCallback((questId: string) => {
-        if (!pet) return;
-        const quest = quests.find(q => q.id === questId);
-        if (!quest || quest.status !== 'active') return;
-        if (quest.id === 'quest_runaway') {
-            setIsRunaway(false);
-            dispatch({ type: 'SET_PET', payload: { ...pet, timestamps: { ...pet.timestamps, lastPlayed: new Date().getTime() }, status: { mood: 50, hunger: 50, energy: 50, happiness: 50, hygiene: 50, social: 50 }, interactionHistory: [`Found ${pet.name} and brought them home!`, ...pet.interactionHistory] } });
-            toast({ title: `Welcome Home, ${pet.name}!`, description: 'You found your pet! They seem happy to be back. Take good care of them!' });
-        }
-        let newXp = pet.xp + quest.reward.xp;
-        let newLevel = pet.level;
-        let newHistory = [`Completed quest: "${quest.title}" and earned ${quest.reward.xp} XP!`, ...pet.interactionHistory];
-        let newBadges = [...pet.badges];
-        const badgeId = `quest_${quest.id}_badge`;
-        if (!newBadges.some(b => b.id === badgeId)) newBadges.push({ id: badgeId, icon: QuestBadgeIcon, description: `Completed: ${quest.title}` });
-        while (newXp >= 100) { newLevel += 1; newXp -= 100; newHistory.unshift(`Leveled up to level ${newLevel}!`); }
-        dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory, badges: newBadges } });
-        dispatch({ type: 'SET_QUESTS', payload: quests.map(q => q.id === questId ? { ...q, status: 'completed' } : q) });
-    }, [pet, quests, toast]);
 
     const handleGetSuggestions = useCallback(async () => {
         if (!pet) return;
@@ -507,22 +488,33 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care, fully rested.` });
     }, [pet, toast]);
   
-  const handleCompleteQuest = useCallback((questId: string) => {
+    const handleCompleteQuest = useCallback((questId: string) => {
         if (!pet) return;
         const quest = quests.find(q => q.id === questId);
         if (!quest || quest.status !== 'active') return;
+
         if (quest.id === 'quest_runaway') {
             setIsRunaway(false);
             dispatch({ type: 'SET_PET', payload: { ...pet, timestamps: { ...pet.timestamps, lastPlayed: new Date().getTime() }, status: { mood: 50, hunger: 50, energy: 50, happiness: 50, hygiene: 50, social: 50 }, interactionHistory: [`Found ${pet.name} and brought them home!`, ...pet.interactionHistory] } });
             toast({ title: `Welcome Home, ${pet.name}!`, description: 'You found your pet! They seem happy to be back. Take good care of them!' });
         }
+
         let newXp = pet.xp + quest.reward.xp;
         let newLevel = pet.level;
         let newHistory = [`Completed quest: "${quest.title}" and earned ${quest.reward.xp} XP!`, ...pet.interactionHistory];
         let newBadges = [...pet.badges];
         const badgeId = `quest_${quest.id}_badge`;
-        if (!newBadges.some(b => b.id === badgeId)) newBadges.push({ id: badgeId, icon: QuestBadgeIcon, description: `Completed: ${quest.title}` });
-        while (newXp >= 100) { newLevel += 1; newXp -= 100; newHistory.unshift(`Leveled up to level ${newLevel}!`); }
+
+        if (!newBadges.some(b => b.id === badgeId)) {
+            newBadges.push({ id: badgeId, icon: QuestBadgeIcon, description: `Completed: ${quest.title}` });
+        }
+
+        while (newXp >= 100) {
+            newLevel += 1;
+            newXp -= 100;
+            newHistory.unshift(`Leveled up to level ${newLevel}!`);
+        }
+
         dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory, badges: newBadges } });
         dispatch({ type: 'SET_QUESTS', payload: quests.map(q => q.id === questId ? { ...q, status: 'completed' } : q) });
     }, [pet, quests, toast]);
