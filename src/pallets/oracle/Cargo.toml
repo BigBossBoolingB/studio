@@ -1,3 +1,4 @@
+
 [package]
 name = "pallet-oracle"
 version = "0.1.0"
@@ -51,14 +52,12 @@ runtime-benchmarks = [
     "frame-system/runtime-benchmarks",
     "sp-runtime/runtime-benchmarks",
     "crittercraft-traits/runtime-benchmarks",
-    "pallet-critter-battle/runtime-benchmarks",
-    "pallet-validator-reputation/runtime-benchmarks"
+    "pallet-critter-battle/runtime-benchmarks"
 ]
 try-runtime = [
     "frame-support/try-runtime",
     "frame-system/try-runtime",
     "sp-runtime/try-runtime",
     "crittercraft-traits/try-runtime",
-    "pallet-critter-battle/try-runtime",
-    "pallet-validator-reputation/try-runtime"
+    "pallet-critter-battle/try-runtime"
 ]
