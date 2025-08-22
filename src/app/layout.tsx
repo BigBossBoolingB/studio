@@ -11,6 +11,7 @@ import { CreatePetIcon } from "@/components/icons/CreatePetIcon";
 import { ItemShopIcon } from "@/components/icons/ItemShopIcon";
 import { GovernanceIcon } from "@/components/icons/GovernanceIcon";
 import { JobsIcon } from "../components/icons/JobsIcon";
+import { Banknote } from "lucide-react";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -84,6 +85,14 @@ export default function RootLayout({
                     <Link href="/governance">
                       <GovernanceIcon />
                       Governance
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton asChild>
+                    <Link href="/defi">
+                      <Banknote />
+                      DeFi Hub
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
