@@ -432,7 +432,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
         if (state.battleResult.winner === 'player') {
             let newXp = pet.xp + state.selectedOpponent.reward.xp;
             let newLevel = pet.level;
-            let newHistory = [`Defeated ${state.selectedOpponent.name} in battle and earned ${state.selectedOpponent.reward.xp} XP!`, ...pet.interactionHistory];
+            let newHistory = [`Defeated ${state.selectedOpponent.name} in battle and earned ${state.selectedOpponent.reward.xp} XP! Battle Log: ${state.battleResult.battleLog}`, ...pet.interactionHistory];
             let newBadges = [...pet.badges];
             const badgeId = `battle_${state.selectedOpponent.id}_badge`;
             if (!newBadges.some(b => b.id === badgeId)) newBadges.push({ id: badgeId, icon: TrophyBadgeIcon, description: `Victor against ${state.selectedOpponent.name}` });
@@ -440,7 +440,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
             dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: newHistory, badges: newBadges } });
             toast({ title: "Victory!", description: `You defeated ${state.selectedOpponent.name} and earned ${state.selectedOpponent.reward.xp} PTCN.` });
         } else {
-            dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Was defeated by ${state.selectedOpponent.name} in battle.`, ...pet.interactionHistory] } });
+            dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Was defeated by ${state.selectedOpponent.name} in battle. Battle Log: ${state.battleResult.battleLog}`, ...pet.interactionHistory] } });
             toast({ variant: 'destructive', title: "Defeat", description: `You were defeated by ${state.selectedOpponent.name}. Better luck next time!` });
         }
         dispatch({ type: 'FINISH_BATTLE' });

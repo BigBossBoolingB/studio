@@ -69,6 +69,7 @@ export type PetType = {
 };
 
 export type QuestType = QuestTypeDefinition;
+export type BattleResultType = BattleOutput;
 
 function PetProfileContent() {
   const {
