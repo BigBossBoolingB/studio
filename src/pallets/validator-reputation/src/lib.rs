@@ -1,36 +1,34 @@
 //! # Validator Reputation Pallet
 //!
-//! This pallet provides a system for tracking the reputation of validators in the network.
-//! It hooks into block authorship to reward validators for producing blocks, and provides
-//! a mechanism for other pallets to query the reputation of a validator.
+//! This pallet tracks the reputation of validators in the CritterCraft ecosystem.
+//! It monitors on-chain activity, such as block production and voting, to assess
+//! validator performance. The pallet implements the `ScoreContributor` trait to
+//! contribute to the user's overall score in `pallet-user-profile`.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
 pub use pallet::*;
-
-pub trait ValidatorReputation<AccountId> {
-    fn get_reputation_score(validator: &AccountId) -> u32;
-}
+use pallet_user_profile::ScoreContributor;
 
 #[frame_support::pallet]
 pub mod pallet {
-    use super::*;
     use frame_support::{
+        dispatch::DispatchResult,
         pallet_prelude::*,
-        traits::{OnInitialize, FindAuthor},
     };
     use frame_system::pallet_prelude::*;
+    use scale_info::TypeInfo;
+    use pallet_user_profile::ScoreContributor;
 
     #[derive(Clone, Encode, Decode, PartialEq, RuntimeDebug, TypeInfo, MaxEncodedLen, Default)]
-    pub struct Reputation {
+    pub struct ValidatorReputation {
         pub blocks_authored: u32,
-        pub reputation_score: u32,
+        pub votes_cast: u32,
     }
 
     #[pallet::config]
-    pub trait Config: frame_system::Config {
+    pub trait Config: frame_system::Config + pallet_authorship::Config {
         type RuntimeEvent: From<Event<Self>> + IsType<<Self as frame_system::Config>::RuntimeEvent>;
-        type FindAuthor: FindAuthor<Self::AccountId>;
     }
 
     #[pallet::pallet]
@@ -38,34 +36,47 @@ pub mod pallet {
     pub struct Pallet<T>(_);
 
     #[pallet::storage]
-    #[pallet::getter(fn reputations)]
-    pub(super) type Reputations<T: Config> = StorageMap<_, Blake2_128Concat, T::AccountId, Reputation, ValueQuery>;
+    #[pallet::getter(fn validator_reputations)]
+    pub(super) type ValidatorReputations<T: Config> = StorageMap<_, Blake2_128Concat, T::AccountId, ValidatorReputation, ValueQuery>;
 
     #[pallet::event]
     #[pallet::generate_deposit(pub(super) fn deposit_event)]
     pub enum Event<T: Config> {
-        ReputationUpdated { validator: T::AccountId, new_score: u32 },
+        ReputationUpdated { validator: T::AccountId, reputation: ValidatorReputation },
+    }
+
+    #[pallet::error]
+    pub enum Error<T> {
+    }
+
+    #[pallet::call]
+    impl<T: Config> Pallet<T> {
     }
 
     #[pallet::hooks]
     impl<T: Config> Hooks<BlockNumberFor<T>> for Pallet<T> {
-        fn on_initialize(_n: BlockNumberFor<T>) -> Weight {
-            if let Some(author) = T::FindAuthor::find_author() {
-                Reputations::<T>::mutate(&author, |rep| {
-                    rep.blocks_authored += 1;
-                    rep.reputation_score = rep.blocks_authored; // Simple scoring for now
-                    Self::deposit_event(Event::ReputationUpdated { validator: author.clone(), new_score: rep.reputation_score });
+        fn on_finalize(n: BlockNumberFor<T>) {
+            let author = <pallet_authorship::Pallet<T>>::author();
+            if let Some(author) = author {
+                ValidatorReputations::<T>::mutate(&author, |rep| {
+                    rep.blocks_authored = rep.blocks_authored.saturating_add(1);
                 });
-                Weight::from_parts(10_000, 0)
-            } else {
-                Weight::zero()
             }
+
+            // This is a simplified implementation. A real-world implementation would
+            // need to get the votes from the consensus engine.
+            // for voter in get_votes() {
+            //     ValidatorReputations::<T>::mutate(&voter, |rep| {
+            //         rep.votes_cast = rep.votes_cast.saturating_add(1);
+            //     });
+            // }
         }
     }
+}
 
-    impl<T: Config> ValidatorReputation<T::AccountId> for Pallet<T> {
-        fn get_reputation_score(validator: &T::AccountId) -> u32 {
-            Reputations::<T>::get(validator).reputation_score
-        }
+impl<T: Config> ScoreContributor<T::AccountId> for Pallet<T> {
+    fn get_score_contribution(user: &T::AccountId) -> u64 {
+        let reputation = ValidatorReputations::<T>::get(user);
+        (reputation.blocks_authored * 10 + reputation.votes_cast * 5) as u64
     }
 }
