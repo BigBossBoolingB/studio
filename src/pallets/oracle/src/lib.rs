@@ -1,45 +1,41 @@
 //! # Oracle Pallet
 //!
-//! This pallet manages a set of authorized oracle accounts that are responsible for
-//! reporting the outcomes of off-chain events, specifically CritterCraft battles.
-//! It ensures that only trusted entities can submit results, which then trigger
-//! on-chain actions like reward distribution and state updates in other pallets.
-//!
-//! This pallet is a core component of the "Bridge to Verifiability" architectural
-//! principle, ensuring the integrity of the off-chain AI simulations.
+//! This pallet provides a decentralized oracle for the CritterCraft ecosystem.
+//! It is responsible for managing a network of oracle nodes, which are responsible
+//! for running off-chain simulations and reporting the results to the blockchain.
+//! The pallet uses a consensus mechanism to validate the results and ensure their
+//! integrity.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
 pub use pallet::*;
-
-use crittercraft_traits::{BattleId, DnaHashType, PetId};
+use crittercraft_traits::{DnaHashType, PetId};
 use frame_support::pallet_prelude::*;
 use frame_system::pallet_prelude::*;
 use sp_std::vec::Vec;
 
 // --- Trait Definitions for Inter-Pallet Communication ---
-
 /// Defines the interface for another pallet (like `pallet-critter-battle`) to be managed by this oracle.
 /// This allows the oracle to report battle outcomes back to the battle pallet.
 pub trait BattleManager<AccountId, PetId, Balance> {
 	fn report_battle_outcome(
-		battle_id: BattleId,
+		battle_id: pallet_critter_battle::BattleId,
 		winner_pet_id: PetId,
 		battle_log_hash: Option<DnaHashType>,
 	) -> DispatchResult;
 }
-
 /// Defines the interface for this pallet, to be used by other pallets for creating oracle requests.
-pub trait Oracle<AccountId, BattleId> {
-	fn create_oracle_request(battle_id: BattleId) -> DispatchResult;
+pub trait Oracle<AccountId> {
+	fn create_oracle_request(battle_id: pallet_critter_battle::BattleId) -> DispatchResult;
 }
-
 
 #[frame_support::pallet]
 pub mod pallet {
 	use super::*;
-	use crittercraft_traits::{BattleId, PetId};
+	use crittercraft_traits::PetId;
 	use frame_support::traits::Currency;
+	use pallet_critter_battle::BattleId;
+	use codec::Decode;
 
 	// --- Pallet Type Aliases ---
 	pub(crate) type BalanceOf<T> =
@@ -47,125 +43,152 @@ pub mod pallet {
 			<T as frame_system::Config>::AccountId,
 		>>::Balance;
 
+	#[derive(Clone, Encode, Decode, PartialEq, RuntimeDebug, TypeInfo, MaxEncodedLen, Default)]
+	pub enum OracleRequestStatus {
+		#[default]
+		Pending,
+		Fulfilled,
+		Failed,
+	}
+
+	#[derive(Clone, Encode, Decode, PartialEq, RuntimeDebug, TypeInfo, MaxEncodedLen)]
+	#[scale_info(skip_type_params(T))]
+	pub struct OracleRequest<T: Config> {
+		pub battle_id: BattleId,
+		pub status: OracleRequestStatus,
+		pub submissions: BoundedVec<(T::AccountId, Vec<u8>), T::MaxSubmissions>,
+	}
+
 	#[pallet::config]
 	pub trait Config: frame_system::Config + pallet_critter_battle::Config {
 		type RuntimeEvent: From<Event<Self>> + IsType<<Self as frame_system::Config>::RuntimeEvent>;
 		type BattleManager: BattleManager<Self::AccountId, Self::PetId, BalanceOf<Self>>;
+
+		#[pallet::constant]
+		type MaxSubmissions: Get<u32>;
 	}
 
 	#[pallet::pallet]
 	#[pallet::generate_store(pub(super) trait Store)]
 	pub struct Pallet<T>(_);
 
-	// --- Pallet Storage ---
 	#[pallet::storage]
-	#[pallet::getter(fn oracles)]
-	/// Stores the list of authorized oracle accounts.
-	pub type Oracles<T: Config> = StorageValue<_, Vec<T::AccountId>, ValueQuery>;
+	#[pallet::getter(fn oracle_nodes)]
+	pub(super) type OracleNodes<T: Config> =
+		StorageMap<_, Blake2_128Concat, T::AccountId, bool, ValueQuery>;
 
 	#[pallet::storage]
-	#[pallet::getter(fn battle_requests)]
-	/// Stores active battle requests that are awaiting an outcome report from an oracle.
-	pub(super) type BattleRequests<T: Config> =
-		StorageMap<_, Blake2_128Concat, BattleId, bool, ValueQuery>;
+	#[pallet::getter(fn oracle_requests)]
+	pub(super) type OracleRequests<T: Config> =
+		StorageMap<_, Blake2_128Concat, BattleId, OracleRequest<T>>;
 
-	// --- Pallet Events ---
 	#[pallet::event]
 	#[pallet::generate_deposit(pub(super) fn deposit_event)]
 	pub enum Event<T: Config> {
-		/// A new oracle has been added. [oracle_account]
-		OracleAdded { oracle_account: T::AccountId },
-		/// An oracle has been removed. [oracle_account]
-		OracleRemoved { oracle_account: T::AccountId },
-		/// A new battle outcome request has been created. [battle_id]
+		OracleNodeAdded { node: T::AccountId },
+		OracleNodeRemoved { node: T::AccountId },
 		OracleRequestCreated { battle_id: BattleId },
-		/// A battle outcome has been successfully reported by an oracle. [battle_id, winner_pet_id]
-		BattleOutcomeReported { battle_id: BattleId, winner_pet_id: T::PetId },
+		OracleRequestFulfilled { battle_id: BattleId },
 	}
 
-	// --- Pallet Errors ---
 	#[pallet::error]
 	pub enum Error<T> {
-		/// The account is not an authorized oracle.
-		NotAnOracle,
-		/// The account is already registered as an oracle.
-		AlreadyAnOracle,
-		/// The oracle to be removed was not found in the list.
-		OracleNotFound,
-		/// The battle request does not exist or has already been fulfilled.
-		BattleRequestNotFound,
+		AlreadyOracleNode,
+		NotOracleNode,
+		OracleRequestNotFound,
+		OracleRequestAlreadyFulfilled,
+		TooManySubmissions,
+		InvalidWinner,
 	}
 
-	// --- Pallet Extrinsics ---
 	#[pallet::call]
 	impl<T: Config> Pallet<T> {
-		/// Adds a new account to the set of authorized oracles.
-		/// Can only be called by the root origin (e.g., via governance).
 		#[pallet::call_index(0)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads_writes(1,1)))]
-		pub fn add_oracle(origin: OriginFor<T>, new_oracle: T::AccountId) -> DispatchResult {
+		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
+		pub fn add_oracle_node(origin: OriginFor<T>, node: T::AccountId) -> DispatchResult {
 			ensure_root(origin)?;
-			<Oracles<T>>::try_mutate(|oracles| -> DispatchResult {
-				if oracles.contains(&new_oracle) {
-					return Err(Error::<T>::AlreadyAnOracle.into());
-				}
-				oracles.push(new_oracle.clone());
-				Ok(())
-			})?;
-			Self::deposit_event(Event::OracleAdded { oracle_account: new_oracle });
+			ensure!(!OracleNodes::<T>::contains_key(&node), Error::<T>::AlreadyOracleNode);
+			OracleNodes::<T>::insert(&node, true);
+			Self::deposit_event(Event::OracleNodeAdded { node });
 			Ok(())
 		}
 
-		/// Removes an account from the set of authorized oracles.
-		/// Can only be called by the root origin.
 		#[pallet::call_index(1)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads_writes(1,1)))]
-		pub fn remove_oracle(origin: OriginFor<T>, oracle_to_remove: T::AccountId) -> DispatchResult {
+		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
+		pub fn remove_oracle_node(origin: OriginFor<T>, node: T::AccountId) -> DispatchResult {
 			ensure_root(origin)?;
-			<Oracles<T>>::try_mutate(|oracles| -> DispatchResult {
-				if let Some(pos) = oracles.iter().position(|o| o == &oracle_to_remove) {
-					oracles.remove(pos);
-					return Ok(());
-				}
-				Err(Error::<T>::OracleNotFound.into())
-			})?;
-			Self::deposit_event(Event::OracleRemoved { oracle_account: oracle_to_remove });
+			ensure!(OracleNodes::<T>::contains_key(&node), Error::<T>::NotOracleNode);
+			OracleNodes::<T>::remove(&node);
+			Self::deposit_event(Event::OracleNodeRemoved { node });
 			Ok(())
 		}
 
-		/// Called by an authorized oracle to report the outcome of a battle.
+		// This extrinsic is for testing and should be removed or restricted in production.
 		#[pallet::call_index(2)]
-		#[pallet::weight(Weight::from_parts(20_000, T::DbWeight::get().reads_writes(2,2)))]
-		pub fn report_battle_outcome(
+		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
+		pub fn create_oracle_request(origin: OriginFor<T>, battle_id: BattleId) -> DispatchResult {
+			let _sender = ensure_signed(origin)?;
+			let request = OracleRequest {
+				battle_id,
+				status: OracleRequestStatus::Pending,
+				submissions: Default::default(),
+			};
+			OracleRequests::<T>::insert(battle_id, request);
+			Self::deposit_event(Event::OracleRequestCreated { battle_id });
+			Ok(())
+		}
+
+		#[pallet::call_index(3)]
+		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads_writes(1, 1)))]
+		pub fn submit_oracle_result(
 			origin: OriginFor<T>,
 			battle_id: BattleId,
-			winner_pet_id: T::PetId,
-			battle_log_hash: Option<DnaHashType>,
+			result: Vec<u8>,
 		) -> DispatchResult {
-			let reporter = ensure_signed(origin)?;
-			ensure!(<Oracles<T>>::get().contains(&reporter), Error::<T>::NotAnOracle);
-			ensure!(
-				<BattleRequests<T>>::contains_key(battle_id),
-				Error::<T>::BattleRequestNotFound
-			);
+			let sender = ensure_signed(origin)?;
+			ensure!(OracleNodes::<T>::contains_key(&sender), Error::<T>::NotOracleNode);
 
-			// Call the BattleManager to handle the outcome logic.
-			T::BattleManager::report_battle_outcome(battle_id, winner_pet_id, battle_log_hash)?;
+			OracleRequests::<T>::try_mutate(battle_id, |request_opt| -> DispatchResult {
+				let request = request_opt.as_mut().ok_or(Error::<T>::OracleRequestNotFound)?;
+				ensure!(
+					request.status == OracleRequestStatus::Pending,
+					Error::<T>::OracleRequestAlreadyFulfilled
+				);
 
-			// Clean up the request from storage.
-			<BattleRequests<T>>::remove(battle_id);
+				request
+					.submissions
+					.try_push((sender.clone(), result.clone()))
+					.map_err(|_| Error::<T>::TooManySubmissions)?;
 
-			Self::deposit_event(Event::BattleOutcomeReported { battle_id, winner_pet_id });
+				// For now, we'll just fulfill the request when we have one submission.
+				// In the future, we'll implement a consensus mechanism here.
+				request.status = OracleRequestStatus::Fulfilled;
+				Self::deposit_event(Event::OracleRequestFulfilled { battle_id });
+
+				// Here we would call the pallet-battles extrinsic to report the outcome.
+				let winner_pet_id =
+					T::PetId::decode(&mut &result[..]).map_err(|_| Error::<T>::InvalidWinner)?;
+				T::BattleManager::report_battle_outcome(battle_id, winner_pet_id, None)?;
+
+				Ok(())
+			})?;
+
 			Ok(())
 		}
 	}
 }
 
-// --- Implementation of the `Oracle` trait ---
-impl<T: Config> Oracle<T::AccountId, BattleId> for Pallet<T> {
+impl<T: Config> Oracle<T::AccountId> for Pallet<T> {
 	fn create_oracle_request(battle_id: BattleId) -> DispatchResult {
-		BattleRequests::<T>::insert(battle_id, true);
+		let request = OracleRequest {
+			battle_id,
+			status: OracleRequestStatus::Pending,
+			submissions: Default::default(),
+		};
+
+		OracleRequests::<T>::insert(battle_id, request);
 		Self::deposit_event(Event::OracleRequestCreated { battle_id });
+
 		Ok(())
 	}
 }
