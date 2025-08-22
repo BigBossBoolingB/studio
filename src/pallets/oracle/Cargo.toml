@@ -26,6 +26,7 @@ codec = { package = "parity-scale-codec", version = "3.2.2", default-features = 
 # CritterCraft-specific shared traits
 crittercraft-traits = { default-features = false, path = "../../traits/crittercraft-traits" }
 pallet-critter-battle = { default-features = false, path = "../critter_battle_pallet" }
+pallet-validator-reputation = { default-features = false, path = "../validator-reputation" }
 
 
 [dev-dependencies]
@@ -42,19 +43,22 @@ std = [
     "sp-core/std",
     "sp-std/std",
     "crittercraft-traits/std",
-    "pallet-critter-battle/std"
+    "pallet-critter-battle/std",
+    "pallet-validator-reputation/std"
 ]
 runtime-benchmarks = [
     "frame-support/runtime-benchmarks",
     "frame-system/runtime-benchmarks",
     "sp-runtime/runtime-benchmarks",
     "crittercraft-traits/runtime-benchmarks",
-    "pallet-critter-battle/runtime-benchmarks"
+    "pallet-critter-battle/runtime-benchmarks",
+    "pallet-validator-reputation/runtime-benchmarks"
 ]
 try-runtime = [
     "frame-support/try-runtime",
     "frame-system/try-runtime",
     "sp-runtime/try-runtime",
     "crittercraft-traits/try-runtime",
-    "pallet-critter-battle/try-runtime"
+    "pallet-critter-battle/try-runtime",
+    "pallet-validator-reputation/try-runtime"
 ]

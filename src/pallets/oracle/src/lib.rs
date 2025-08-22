@@ -13,6 +13,7 @@ use crittercraft_traits::{DnaHashType, PetId};
 use frame_support::pallet_prelude::*;
 use frame_system::pallet_prelude::*;
 use sp_std::vec::Vec;
+use pallet_validator_reputation::ValidatorReputation;
 
 // --- Trait Definitions for Inter-Pallet Communication ---
 /// Defines the interface for another pallet (like `pallet-critter-battle`) to be managed by this oracle.
@@ -63,19 +64,17 @@ pub mod pallet {
 	pub trait Config: frame_system::Config + pallet_critter_battle::Config {
 		type RuntimeEvent: From<Event<Self>> + IsType<<Self as frame_system::Config>::RuntimeEvent>;
 		type BattleManager: BattleManager<Self::AccountId, Self::PetId, BalanceOf<Self>>;
+		type ReputationManager: ValidatorReputation<Self::AccountId>;
 
 		#[pallet::constant]
 		type MaxSubmissions: Get<u32>;
+		#[pallet::constant]
+		type MinOracleReputation: Get<u32>;
 	}
 
 	#[pallet::pallet]
 	#[pallet::generate_store(pub(super) trait Store)]
 	pub struct Pallet<T>(_);
-
-	#[pallet::storage]
-	#[pallet::getter(fn oracle_nodes)]
-	pub(super) type OracleNodes<T: Config> =
-		StorageMap<_, Blake2_128Concat, T::AccountId, bool, ValueQuery>;
 
 	#[pallet::storage]
 	#[pallet::getter(fn oracle_requests)]
@@ -85,68 +84,32 @@ pub mod pallet {
 	#[pallet::event]
 	#[pallet::generate_deposit(pub(super) fn deposit_event)]
 	pub enum Event<T: Config> {
-		OracleNodeAdded { node: T::AccountId },
-		OracleNodeRemoved { node: T::AccountId },
 		OracleRequestCreated { battle_id: BattleId },
 		OracleRequestFulfilled { battle_id: BattleId },
 	}
 
 	#[pallet::error]
 	pub enum Error<T> {
-		AlreadyOracleNode,
 		NotOracleNode,
 		OracleRequestNotFound,
 		OracleRequestAlreadyFulfilled,
 		TooManySubmissions,
 		InvalidWinner,
+		InsufficientReputation,
 	}
 
 	#[pallet::call]
 	impl<T: Config> Pallet<T> {
 		#[pallet::call_index(0)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
-		pub fn add_oracle_node(origin: OriginFor<T>, node: T::AccountId) -> DispatchResult {
-			ensure_root(origin)?;
-			ensure!(!OracleNodes::<T>::contains_key(&node), Error::<T>::AlreadyOracleNode);
-			OracleNodes::<T>::insert(&node, true);
-			Self::deposit_event(Event::OracleNodeAdded { node });
-			Ok(())
-		}
-
-		#[pallet::call_index(1)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
-		pub fn remove_oracle_node(origin: OriginFor<T>, node: T::AccountId) -> DispatchResult {
-			ensure_root(origin)?;
-			ensure!(OracleNodes::<T>::contains_key(&node), Error::<T>::NotOracleNode);
-			OracleNodes::<T>::remove(&node);
-			Self::deposit_event(Event::OracleNodeRemoved { node });
-			Ok(())
-		}
-
-		// This extrinsic is for testing and should be removed or restricted in production.
-		#[pallet::call_index(2)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().writes(1)))]
-		pub fn create_oracle_request(origin: OriginFor<T>, battle_id: BattleId) -> DispatchResult {
-			let _sender = ensure_signed(origin)?;
-			let request = OracleRequest {
-				battle_id,
-				status: OracleRequestStatus::Pending,
-				submissions: Default::default(),
-			};
-			OracleRequests::<T>::insert(battle_id, request);
-			Self::deposit_event(Event::OracleRequestCreated { battle_id });
-			Ok(())
-		}
-
-		#[pallet::call_index(3)]
-		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads_writes(1, 1)))]
+		#[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads_writes(2, 1)))]
 		pub fn submit_oracle_result(
 			origin: OriginFor<T>,
 			battle_id: BattleId,
 			result: Vec<u8>,
 		) -> DispatchResult {
 			let sender = ensure_signed(origin)?;
-			ensure!(OracleNodes::<T>::contains_key(&sender), Error::<T>::NotOracleNode);
+			let reputation = T::ReputationManager::get_reputation_score(&sender);
+			ensure!(reputation >= T::MinOracleReputation::get(), Error::<T>::InsufficientReputation);
 
 			OracleRequests::<T>::try_mutate(battle_id, |request_opt| -> DispatchResult {
 				let request = request_opt.as_mut().ok_or(Error::<T>::OracleRequestNotFound)?;
