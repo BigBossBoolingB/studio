@@ -1,3 +1,4 @@
+
 //! # Pet Battles Pallet
 //!
 //! This pallet manages the core blockchain logic for competitive Pet NFT battles
