@@ -32,10 +32,10 @@ export function PetTransferCard({ onTransfer, isTransferred }: PetTransferCardPr
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <GiftIcon className="text-primary" />
-          Transfer Pet
+          Gift Pet
         </CardTitle>
         <CardDescription>
-          Send this pet to another owner. This action is irreversible.
+          Send this pet to another owner as a gift. This action is irreversible.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -56,7 +56,7 @@ export function PetTransferCard({ onTransfer, isTransferred }: PetTransferCardPr
           onClick={handleTransferClick}
           disabled={!recipient || isTransferred}
         >
-          {isTransferred ? 'Transferred' : 'Transfer Pet'}
+          {isTransferred ? 'Gifted' : 'Transfer Pet'}
         </Button>
       </CardFooter>
     </Card>
