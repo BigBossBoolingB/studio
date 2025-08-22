@@ -69,3 +69,4 @@ export function PetListForSaleCard({ onListForSale, isForSale }: PetListForSaleC
     </Card>
   );
 }
+

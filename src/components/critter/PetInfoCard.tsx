@@ -71,3 +71,4 @@ export function PetInfoCard({ pet, isForSale }: PetInfoCardProps) {
     </Card>
   );
 }
+
