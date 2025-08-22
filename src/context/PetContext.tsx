@@ -27,7 +27,7 @@ import { Search } from 'lucide-react';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { QuestIcon } from '@/components/icons/QuestIcon';
-import { DayCareServiceType, MOCK_SERVICES } from '@/components/critter/PetDayCareCard';
+import { DayCareServiceType as DayCareServiceTypeImport, MOCK_SERVICES } from '@/components/critter/PetDayCareCard';
 import { createDayCareReport } from '@/ai/flows/create-day-care-report-flow';
 
 // DATA DEFINITIONS (Types and Mock Data)
@@ -39,6 +39,7 @@ const MOCK_INVENTORY = [
   { id: 'grooming_1', name: 'Grooming Kit', type: 'grooming' as const, value: 25, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-grooming-kit.png', xp: 5 },
   { id: 'social_1', name: 'Social Pass', type: 'social' as const, value: 30, image: 'https://storage.googleapis.com/genkit-assets/critter-forge/item-social-pass.png', xp: 10 },
 ];
+export type DayCareServiceType = DayCareServiceTypeImport;
 
 const MOCK_QUESTS = [
     { id: 'quest_1', title: 'Neighborhood Watch', description: 'Patrol the perimeter to keep the area safe.', reward: { xp: 50 }, status: 'active' as 'active' | 'completed', icon: QuestIcon, },
