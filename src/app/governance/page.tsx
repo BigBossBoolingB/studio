@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket } from 'lucide-react';
+import { Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 // Mock Data based on the conceptual outline
@@ -35,14 +35,15 @@ const MOCK_REFERENDA = [
   },
 ];
 
-const MOCK_COUNCIL_MEMBERS = [
-    { address: '5GrwvaEF5zXb26...CpCNoHGKutQY', name: 'Alice' },
-    { address: '5FHneW46x...Z2XQ9Y2WF2n', name: 'Bob' },
-    { address: '5FLSigC9H...K5p2M5rnbP', name: 'Charlie' },
-    { address: '5DAAnrj7V...LSw2d5i1G', name: 'Dave' },
-    { address: '5G9fT3bY8...c5b3kM4d2F', name: 'Eve' },
-    { address: '5C4hrfjw...a1s2d3f4g5H', name: 'Frank' },
-    { address: '5HY2B7t5...z9x8c7v6b5N', name: 'Grace' },
+// MOCK_COUNCIL_MEMBERS is now MOCK_VALIDATORS, representing top performers
+const MOCK_VALIDATORS = [
+    { address: '5GrwvaEF5zXb26...CpCNoHGKutQY', name: 'Alice', reputationScore: 9850, isTopValidator: true },
+    { address: '5FHneW46x...Z2XQ9Y2WF2n', name: 'Bob', reputationScore: 9500, isTopValidator: true },
+    { address: '5FLSigC9H...K5p2M5rnbP', name: 'Charlie', reputationScore: 9200, isTopValidator: true },
+    { address: '5DAAnrj7V...LSw2d5i1G', name: 'Dave', reputationScore: 8800, isTopValidator: false },
+    { address: '5G9fT3bY8...c5b3kM4d2F', name: 'Eve', reputationScore: 8500, isTopValidator: false },
+    { address: '5C4hrfjw...a1s2d3f4g5H', name: 'Frank', reputationScore: 8100, isTopValidator: false },
+    { address: '5HY2B7t5...z9x8c7v6b5N', name: 'Grace', reputationScore: 7800, isTopValidator: false },
 ]
 
 const MOCK_TREASURY_PROPOSALS = [
@@ -128,15 +129,22 @@ export default function GovernancePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="text-primary" />
-                CritterForge Council
+                Network Validators & Council
               </CardTitle>
-              <CardDescription>The elected body that helps guide the ecosystem.</CardDescription>
+              <CardDescription>Top validators are automatically elected to the council based on on-chain reputation.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-                {MOCK_COUNCIL_MEMBERS.map(member => (
-                    <div key={member.address} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
-                        <span className="font-mono">{member.name}</span>
-                        <span className="text-muted-foreground truncate">{member.address}</span>
+                {MOCK_VALIDATORS.map(validator => (
+                    <div key={validator.address} className="flex items-center justify-between text-sm p-2 bg-muted/50 rounded-md">
+                        <div className="flex items-center gap-2">
+                           {validator.isTopValidator && <Trophy className="h-4 w-4 text-yellow-400" />}
+                           <span className="font-mono">{validator.name}</span>
+                           <span className="text-muted-foreground truncate hidden sm:inline-block">{validator.address}</span>
+                        </div>
+                        <div className="font-semibold text-right">
+                           {validator.reputationScore.toLocaleString()}
+                           <span className="text-xs text-muted-foreground ml-1">RP</span>
+                        </div>
                     </div>
                 ))}
             </CardContent>
@@ -215,3 +223,5 @@ export default function GovernancePage() {
     </div>
   );
 }
+
+    
