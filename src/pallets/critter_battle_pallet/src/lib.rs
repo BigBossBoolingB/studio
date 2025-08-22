@@ -257,7 +257,7 @@ pub mod pallet {
         ) -> DispatchResult {
             let fleer_account = ensure_signed(origin)?;
 
-            let battle_id = <PetInBattle<T>>::get(pet_id).ok_or(Error::<T>::PetNotInBattle)?;
+            let battle_id = <PetInBattle<T>>::get(&pet_id).ok_or(Error::<T>::PetNotInBattle)?;
             
             <Battles<T>>::try_mutate(battle_id, |battle_opt| -> DispatchResult {
                 let battle = battle_opt.as_mut().ok_or(Error::<T>::BattleNotFound)?;
