@@ -198,8 +198,8 @@ export default function CreatePetPage() {
 
              <Card className="glowing-border">
                 <CardHeader>
-                    <CardTitle>2. Add a Custom Logo</CardTitle>
-                    <CardDescription>Optionally add a logo to your pet's design.</CardDescription>
+                    <CardTitle>2. Add a Custom Logo (Optional)</CardTitle>
+                    <CardDescription>Add a unique symbol to your pet's design.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
