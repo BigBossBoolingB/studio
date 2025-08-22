@@ -390,9 +390,10 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
             dispatch({ type: 'SET_TRAINING_RESULT', payload: result });
             let newXp = pet.xp + result.xpEarned;
             let newLevel = pet.level;
-            const history = [`Completed training: ${result.trainingLog} (+${result.xpEarned} XP)`, ...pet.interactionHistory];
+            const newAttributes = { ...pet.attributes, [result.attribute]: pet.attributes[result.attribute] + result.statIncrease };
+            const history = [`Completed training: ${result.trainingLog} (+${result.xpEarned} XP, +${result.statIncrease} ${result.attribute})`, ...pet.interactionHistory];
             while (newXp >= 100) { newLevel += 1; newXp -= 100; history.unshift(`Leveled up to level ${newLevel}!`); }
-            dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, interactionHistory: history, status: { ...pet.status, energy: Math.max(0, pet.status.energy - 20) } } });
+            dispatch({ type: 'SET_PET', payload: { ...pet, xp: newXp, level: newLevel, attributes: newAttributes, interactionHistory: history, status: { ...pet.status, energy: Math.max(0, pet.status.energy - 20) } } });
         } catch (error) {
             console.error('Error in training:', error);
             toast({ variant: 'destructive', title: 'Training Error', description: 'Could not complete the training session. Please try again.' });
@@ -401,9 +402,10 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
     }, [pet, toast]);
 
     const handleFinishTraining = useCallback(() => {
+        if (!pet || !state.trainingResult) return;
+        toast({ title: "Training Complete!", description: `${pet.name}'s ${state.trainingResult.attribute} improved!` });
         dispatch({ type: 'FINISH_TRAINING' });
-        toast({ title: "Training Complete!", description: `${pet?.name} feels stronger and more experienced.` });
-    }, [pet, toast]);
+    }, [pet, toast, state.trainingResult]);
 
     const handleStartBattle = useCallback(async (opponent: OpponentType) => {
         if (!pet || !opponent) return;

@@ -36,7 +36,7 @@ export function PetTrainingGymCard({
           Training Gym
         </CardTitle>
         <CardDescription>
-          Train your pet to gain experience (XP) and level up. Each session provides unique, AI-generated training scenarios.
+          Train your pet to gain experience (XP) and improve its core attributes. Each session provides unique, AI-generated training scenarios.
         </CardDescription>
       </CardHeader>
       <CardContent className="min-h-[150px] flex items-center justify-center">
@@ -55,12 +55,15 @@ export function PetTrainingGymCard({
                 <p className="font-bold text-foreground mt-2">
                     XP Earned: +{trainingResult.xpEarned}
                 </p>
+                 <p className="font-bold text-foreground mt-1 capitalize">
+                    {trainingResult.attribute} increased by +{trainingResult.statIncrease}!
+                </p>
             </div>
           </div>
         ) : (
           <div className="text-center">
             <p className="text-muted-foreground">
-              Your pet is ready for a training session to earn XP.
+              Your pet is ready for a training session to earn XP and improve its stats.
             </p>
           </div>
         )}
