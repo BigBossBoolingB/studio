@@ -22,13 +22,13 @@ import { createMemoryCard } from '@/ai/flows/create-memory-card-flow';
 import { trainInGym, TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
 import { battle, BattleOutput } from '@/ai/flows/battle-flow';
 import { performJob, PerformJobOutput } from '@/ai/flows/perform-job-flow';
+import { createDayCareReport } from '@/ai/flows/create-day-care-report-flow';
 import { Message } from '@/components/critter/PetChatCard';
 import { Search } from 'lucide-react';
 import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { QuestIcon } from '@/components/icons/QuestIcon';
-import { DayCareServiceType as DayCareServiceTypeImport, MOCK_SERVICES } from '@/components/critter/PetDayCareCard';
-import { createDayCareReport } from '@/ai/flows/create-day-care-report-flow';
+import { DayCareServiceType as DayCareServiceTypeImport } from '@/components/critter/PetDayCareCard';
 
 // DATA DEFINITIONS (Types and Mock Data)
 
@@ -259,6 +259,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     if (!pet || isRunaway || state.isBoarded) return;
+
     const interval = setInterval(() => {
       const now = new Date().getTime();
       const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000;
@@ -508,7 +509,7 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
     const handleRetrieveFromDayCare = useCallback(async () => {
         if (!pet || !state.boardedIn) return;
-        dispatch({ type: 'SET_BOARDED', payload: { isBoarded: false, service: null } });
+        
         try {
             const report = await createDayCareReport({
                 name: pet.name,
@@ -525,6 +526,8 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
             console.error("Error creating day care report:", error);
             toast({ title: 'Welcome Back!', description: `${pet.name} has been retrieved from the Day Care, fully rested.` });
             dispatch({ type: 'SET_PET', payload: { ...pet, interactionHistory: [`Retrieved from Day Care.`, ...pet.interactionHistory], status: { ...pet.status, energy: 100, mood: Math.min(100, pet.status.mood + 20) } } });
+        } finally {
+            dispatch({ type: 'SET_BOARDED', payload: { isBoarded: false, service: null } });
         }
     }, [pet, toast, state.boardedIn]);
   

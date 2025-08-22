@@ -29,6 +29,7 @@ import { DayCareServiceType, JobType, OpponentType, BadgeType, InventoryItemType
 import { TrainInGymOutput } from '@/ai/flows/train-in-gym-flow';
 import { BattleOutput } from '@/ai/flows/battle-flow';
 import { PerformJobOutput } from '@/ai/flows/perform-job-flow';
+import { MOCK_SERVICES } from '@/components/critter/PetDayCareCard';
 
 
 export type PetType = {
@@ -153,6 +154,7 @@ function PetProfileContent() {
           />
           <PetDayCareCard
             pet={pet}
+            services={MOCK_SERVICES}
             isBoarded={state.isBoarded}
             onEnroll={handleEnrollInDayCare}
             onRetrieve={handleRetrieveFromDayCare}

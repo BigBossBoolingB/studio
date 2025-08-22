@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LogIn, LogOut } from 'lucide-react';
-import { PetType, DayCareServiceType as DayCareServiceTypeImport } from '@/context/PetContext';
+import { PetType } from '@/context/PetContext';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { DayCareIcon } from '../icons/DayCareIcon';
@@ -37,6 +37,7 @@ export type DayCareServiceType = typeof MOCK_SERVICES[0];
 
 interface PetDayCareCardProps {
   pet: PetType;
+  services: DayCareServiceType[];
   isBoarded: boolean;
   onEnroll: (service: DayCareServiceType) => void;
   onRetrieve: () => void;
@@ -44,6 +45,7 @@ interface PetDayCareCardProps {
 
 export function PetDayCareCard({
   pet,
+  services,
   isBoarded,
   onEnroll,
   onRetrieve,
@@ -92,7 +94,7 @@ export function PetDayCareCard({
       <CardContent className="space-y-4">
         <h4 className="font-semibold text-center">Choose a Service</h4>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {MOCK_SERVICES.map((service) => (
+          {services.map((service) => (
             <div
               key={service.id}
               onClick={() => setSelectedService(service)}
