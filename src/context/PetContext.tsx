@@ -63,7 +63,8 @@ const MOCK_PET_DATA = {
   badges: [{ id: 'q1_badge', icon: QuestBadgeIcon, description: 'Mailbot Mayhem Quest' }, { id: 't1_badge', icon: TrophyBadgeIcon, description: 'Drone Battle Victor' }],
 };
 
-export type PetType = typeof MOCK_PET_DATA;
+export type BadgeType = { id: string; icon: React.ElementType; description: string; };
+export type PetType = Omit<typeof MOCK_PET_DATA, 'badges'> & { badges: BadgeType[] };
 export type InventoryItemType = typeof MOCK_INVENTORY[0];
 export type QuestType = typeof MOCK_QUESTS[0];
 export type JobType = typeof MOCK_JOBS[0];
