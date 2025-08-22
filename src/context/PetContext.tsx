@@ -9,7 +9,7 @@ import {
   useRef,
   ReactNode,
   useState,
-} from 'react';
+} from 'next/react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import {
