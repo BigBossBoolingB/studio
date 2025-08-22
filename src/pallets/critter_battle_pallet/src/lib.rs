@@ -248,7 +248,7 @@ pub mod pallet {
 
             Ok(())
         }
-        
+
         #[pallet::call_index(2)]
         #[pallet::weight(Weight::from_parts(10_000, T::DbWeight::get().reads(2).writes(2)))]
         pub fn flee_battle(
@@ -258,7 +258,7 @@ pub mod pallet {
             let fleer_account = ensure_signed(origin)?;
 
             let battle_id = <PetInBattle<T>>::get(&pet_id).ok_or(Error::<T>::PetNotInBattle)?;
-            
+
             <Battles<T>>::try_mutate(battle_id, |battle_opt| -> DispatchResult {
                 let battle = battle_opt.as_mut().ok_or(Error::<T>::BattleNotFound)?;
 
