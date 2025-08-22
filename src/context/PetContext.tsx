@@ -29,6 +29,7 @@ import { QuestBadgeIcon } from '@/components/icons/QuestBadgeIcon';
 import { TrophyBadgeIcon } from '@/components/icons/TrophyBadgeIcon';
 import { QuestIcon } from '@/components/icons/QuestIcon';
 import { DayCareServiceType as DayCareServiceTypeImport } from '@/components/critter/PetDayCareCard';
+import { DayCareIcon } from '@/components/icons/DayCareIcon';
 
 // DATA DEFINITIONS (Types and Mock Data)
 
@@ -410,6 +411,10 @@ export const PetProvider = ({ children }: { children: ReactNode }) => {
 
     const handleStartBattle = useCallback(async (opponent: OpponentType) => {
         if (!pet || !opponent) return;
+        if (pet.level < 3) {
+            toast({ variant: 'destructive', title: 'Arena Locked', description: 'Your pet must reach Level 3 to enter the Battle Arena.' });
+            return;
+        }
         if (pet.status.energy < 30) {
             toast({ variant: 'destructive', title: 'Not Enough Energy', description: `${pet.name} is too tired to battle.` });
             return;
