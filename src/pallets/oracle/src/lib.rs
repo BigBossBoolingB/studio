@@ -70,6 +70,8 @@ pub mod pallet {
 		#[pallet::constant]
 		type MaxSubmissions: Get<u32>;
 		#[pallet::constant]
+		type MinSubmissionsForConsensus: Get<u32>;
+		#[pallet::constant]
 		type MinOracleReputation: Get<u32>;
 	}
 
@@ -86,7 +88,8 @@ pub mod pallet {
 	#[pallet::generate_deposit(pub(super) fn deposit_event)]
 	pub enum Event<T: Config> {
 		OracleRequestCreated { battle_id: BattleId },
-		OracleRequestFulfilled { battle_id: BattleId },
+		OracleRequestFulfilled { battle_id: BattleId, winner_pet_id: T::PetId },
+		ConsensusFailed { battle_id: BattleId },
 	}
 
 	#[pallet::error]
@@ -97,6 +100,7 @@ pub mod pallet {
 		TooManySubmissions,
 		InvalidWinner,
 		InsufficientReputation,
+		AlreadySubmitted,
 	}
 
 	#[pallet::call]
@@ -110,10 +114,8 @@ pub mod pallet {
 		) -> DispatchResult {
 			let sender = ensure_signed(origin)?;
 			
-			// Note: In a production environment, we would want to check the sender's reputation.
-			// For now, we allow any signed user to submit a result.
-			// let reputation = T::ReputationManager::get_reputation_score(&sender);
-			// ensure!(reputation >= T::MinOracleReputation::get(), Error::<T>::InsufficientReputation);
+			let reputation = T::ReputationManager::get_reputation_score(&sender);
+			ensure!(reputation >= T::MinOracleReputation::get(), Error::<T>::InsufficientReputation);
 
 			OracleRequests::<T>::try_mutate(battle_id, |request_opt| -> DispatchResult {
 				let request = request_opt.as_mut().ok_or(Error::<T>::OracleRequestNotFound)?;
@@ -122,20 +124,46 @@ pub mod pallet {
 					Error::<T>::OracleRequestAlreadyFulfilled
 				);
 
+				// Ensure a validator does not submit more than once
+				ensure!(!request.submissions.iter().any(|s| s.0 == sender), Error::<T>::AlreadySubmitted);
+
 				request
 					.submissions
 					.try_push((sender.clone(), result.clone()))
 					.map_err(|_| Error::<T>::TooManySubmissions)?;
 
-				// For now, we'll just fulfill the request when we have one submission.
-				// In the future, we'll implement a consensus mechanism here.
-				request.status = OracleRequestStatus::Fulfilled;
-				Self::deposit_event(Event::OracleRequestFulfilled { battle_id });
+				// Check for consensus
+				let min_submissions = T::MinSubmissionsForConsensus::get() as usize;
+				if request.submissions.len() >= min_submissions {
+					// This is a simple consensus check. A more robust implementation would
+					// use a more sophisticated algorithm.
+					let mut counts = sp_std::collections::btree_map::BTreeMap::new();
+					for (_validator, submission) in &request.submissions {
+						*counts.entry(submission).or_insert(0) += 1;
+					}
 
-				// Here we would call the pallet-battles extrinsic to report the outcome.
-				let winner_pet_id =
-					T::PetId::decode(&mut &result[..]).map_err(|_| Error::<T>::InvalidWinner)?;
-				T::BattleManager::report_battle_outcome(battle_id, winner_pet_id, None)?;
+					if let Some((winning_submission, &count)) = counts.iter().find(|(_, &c)| c >= min_submissions as i32) {
+						let winner_pet_id = T::PetId::decode(&mut &winning_submission[..]).map_err(|_| Error::<T>::InvalidWinner)?;
+						
+						// Reward validators who submitted the correct result
+						for (validator, submission) in &request.submissions {
+							if submission == *winning_submission {
+								T::ReputationManager::reward_validator(validator);
+							} else {
+								T::ReputationManager::penalize_validator(validator);
+							}
+						}
+						
+						request.status = OracleRequestStatus::Fulfilled;
+						Self::deposit_event(Event::OracleRequestFulfilled { battle_id, winner_pet_id });
+						
+						T::BattleManager::report_battle_outcome(battle_id, winner_pet_id, None)?;
+					} else if request.submissions.len() == T::MaxSubmissions::get() as usize {
+						// If max submissions is reached and no consensus, fail the request
+						request.status = OracleRequestStatus::Failed;
+						Self::deposit_event(Event::ConsensusFailed { battle_id });
+					}
+				}
 
 				Ok(())
 			})?;

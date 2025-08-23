@@ -52,12 +52,14 @@ runtime-benchmarks = [
     "frame-system/runtime-benchmarks",
     "sp-runtime/runtime-benchmarks",
     "crittercraft-traits/runtime-benchmarks",
-    "pallet-critter-battle/runtime-benchmarks"
+    "pallet-critter-battle/runtime-benchmarks",
+    "pallet-validator-reputation/runtime-benchmarks"
 ]
 try-runtime = [
     "frame-support/try-runtime",
     "frame-system/try-runtime",
     "sp-runtime/try-runtime",
     "crittercraft-traits/try-runtime",
-    "pallet-critter-battle/try-runtime"
+    "pallet-critter-battle/try-runtime",
+    "pallet-validator-reputation/try-runtime"
 ]
