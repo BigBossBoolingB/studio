@@ -14,6 +14,7 @@ import {
 import { Progress } from '@/components/ui/progress';
 import { Landmark, Users, Vote, ExternalLink, ThumbsUp, Rocket, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AegisStatus } from '@/components/governance/AegisStatus';
 
 // Mock Data based on the conceptual outline
 const MOCK_REFERENDA = [
@@ -76,6 +77,10 @@ export default function GovernancePage() {
             Shape the future of the CritterForge ecosystem.
           </p>
       </header>
+
+      <div className="mb-8">
+        <AegisStatus />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
